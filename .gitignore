@@ -1,5 +1,6 @@
 # IDE
 .idea/
+.cursor/
 .vscode/
 *.swp
 *.swo
@@ -10,3 +11,18 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Dependencies & build
+node_modules/
+dist/
+
+# Tauri
+src-tauri/target/
+
+# Packaged binaries (output only under /release)
+/JJXtool.exe
+/jjxtool.exe
+/release/
+
+# Local archives (old static app)
+_legacy/

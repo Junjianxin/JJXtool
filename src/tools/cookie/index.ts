@@ -1,0 +1,45 @@
+import type { ToolModule } from '@/core/types'
+import { toggleGroup } from '@/ui/options'
+
+let mode = 'parse'
+
+export default {
+  id: 'cookie',
+  title: 'Cookie 解析',
+  category: 'crawler',
+  keywords: ['cookie'],
+  renderOptions(el) {
+    mode = 'parse'
+    toggleGroup(
+      el,
+      [
+        { id: 'parse', label: '解析Cookie', active: true },
+        { id: 'build', label: '生成Cookie' },
+      ],
+      (id) => {
+        mode = id
+      },
+    )
+  },
+  convert(input) {
+    try {
+      if (mode === 'parse') {
+        const cookies: Record<string, string> = {}
+        for (const pair of input.split(/;\s*/)) {
+          const [key, ...valueParts] = pair.split('=')
+          if (key && key.trim()) {
+            const value = valueParts.join('=')
+            cookies[key.trim()] = value ? decodeURIComponent(value.trim()) : ''
+          }
+        }
+        return JSON.stringify(cookies, null, 2)
+      }
+      const obj = JSON.parse(input) as Record<string, string>
+      return Object.entries(obj)
+        .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+        .join('; ')
+    } catch (e) {
+      throw new Error('Cookie处理失败: ' + (e as Error).message)
+    }
+  },
+} satisfies ToolModule
