@@ -226,7 +226,7 @@ scripts\tauri-build.bat
 ## 项目结构
 
 ```text
-format-converter-master/
+JJXtool/
 ├── index.html              # 页面入口
 ├── package.json            # npm 脚本与依赖
 ├── vite.config.ts          # Vite（含 Tauri 开发适配）
