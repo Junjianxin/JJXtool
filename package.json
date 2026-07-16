@@ -3,7 +3,7 @@
   "version": "1.3.0",
   "private": true,
   "type": "module",
-  "description": "JJXtool-本地优先的开发者工具站,偏向爬虫逆向领域,喜欢爬虫逆向的朋友可以给个star支持一下",
+  "description": "JJXtool-本地优先的开发者工具站，偏向爬虫/逆向领域，感兴趣的朋友可以给个star支持一下",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
