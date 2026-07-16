@@ -11,6 +11,7 @@ export default {
   title: 'RSA 非对称',
   category: 'crypto',
   keywords: ['rsa'],
+  allowEmpty: true,
   renderOptions(container, ctx) {
     action = 'encrypt'
     keySize = '2048'
@@ -72,6 +73,7 @@ export default {
       return `[公钥 Public Key]\n${pub}\n\n[私钥 Private Key]\n${priv}`
     }
 
+    if (!input.trim()) throw new Error('请输入要加解密的内容')
     if (!rsaKey) throw new Error('请在选项栏的文本框中输入 PEM 格式的密钥')
 
     const encrypt = new JSEncrypt()

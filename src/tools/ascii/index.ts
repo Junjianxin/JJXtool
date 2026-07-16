@@ -37,11 +37,22 @@ export default {
       if (mode === 'toChar') {
         let numbers: string[]
         if (format === 'hex') {
-          numbers = input.match(/[0-9a-fA-F]+/g) || []
+          const compact = input.replace(/0x/gi, '').replace(/[^0-9a-fA-F]/g, '')
+          if (!compact) throw new Error('未找到十六进制数字')
+          if (compact.length % 2 !== 0) throw new Error('十六进制长度必须为偶数')
+          numbers = compact.match(/.{2}/g) || []
           return numbers.map((n) => String.fromCharCode(parseInt(n, 16))).join('')
         }
         if (format === 'bin') {
-          numbers = input.match(/[01]+/g) || []
+          const spaced = input.match(/[01]+/g) || []
+          const hasSep = /[\s,]/.test(input)
+          if (hasSep && spaced.length > 1) {
+            return spaced.map((n) => String.fromCharCode(parseInt(n, 2))).join('')
+          }
+          const compact = input.replace(/[^01]/g, '')
+          if (!compact) throw new Error('未找到二进制数字')
+          if (compact.length % 8 !== 0) throw new Error('连续二进制长度必须为 8 的倍数')
+          numbers = compact.match(/.{8}/g) || []
           return numbers.map((n) => String.fromCharCode(parseInt(n, 2))).join('')
         }
         numbers = input.match(/\d+/g) || []

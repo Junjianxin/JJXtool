@@ -10,8 +10,13 @@ function parseCSVLine(line: string, delim: string): string[] {
   let currentValue = ''
   for (let i = 0; i < line.length; i++) {
     const char = line[i]!
-    if (char === '"' && (i === 0 || line[i - 1] !== '\\')) {
-      inQuotes = !inQuotes
+    if (char === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        currentValue += '"'
+        i++
+      } else {
+        inQuotes = !inQuotes
+      }
     } else if (char === delim && !inQuotes) {
       result.push(currentValue)
       currentValue = ''

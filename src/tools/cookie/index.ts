@@ -33,13 +33,25 @@ export default {
   convert(input) {
     try {
       if (mode === 'parse') {
+        const cookieAttrs = new Set([
+          'path',
+          'domain',
+          'expires',
+          'max-age',
+          'secure',
+          'httponly',
+          'samesite',
+          'priority',
+          'partitioned',
+        ])
         const cookies: Record<string, string> = {}
         for (const pair of input.split(/;\s*/)) {
           const [key, ...valueParts] = pair.split('=')
-          if (key && key.trim()) {
-            const value = valueParts.join('=')
-            cookies[key.trim()] = value ? safeDecodeURIComponent(value.trim()) : ''
-          }
+          if (!key || !key.trim()) continue
+          const name = key.trim()
+          if (cookieAttrs.has(name.toLowerCase())) continue
+          const value = valueParts.join('=')
+          cookies[name] = value ? safeDecodeURIComponent(value.trim()) : ''
         }
         return JSON.stringify(cookies, null, 2)
       }

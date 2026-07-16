@@ -1,7 +1,7 @@
 export function parseToolHash(): string {
   const hash = location.hash.replace(/^#\/?/, '')
   const m = hash.match(/^tool\/([a-z0-9-]+)/i)
-  return m?.[1] ?? 'json'
+  return m?.[1] ?? 'base64'
 }
 
 export function setToolHash(id: string): void {

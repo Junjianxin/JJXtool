@@ -479,8 +479,18 @@ export const toolPlaceholders: Record<string, ToolPlaceholderConfig> = {
     output: '示例输出：逐行差异（- 删除 / + 新增）',
   },
   crontab: {
-    input: '示例：0 9 * * 1-5',
-    output: '示例输出：周一至周五每天 09:00 执行',
+    toDesc: {
+      input: '示例：0 0/30 * * * ? *\n或：*/5 * * * *',
+      output: '示例输出：每 30 分钟执行\n接下来5次执行时间：…',
+    },
+    toCron: {
+      input: '示例：每周五3点\n或：每30分钟、每天9:30、工作日9点',
+      output: '示例输出：0 3 * * 5',
+    },
+    auto: {
+      input: '示例：粘贴 Cron 表达式或中文描述，自动识别方向',
+      output: '示例输出：解析结果或生成的表达式',
+    },
   },
   text: {
     upper: {

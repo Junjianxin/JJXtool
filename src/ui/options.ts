@@ -64,6 +64,7 @@ export function toggleGroup(
     set: (id: string) => {
       active = id
       for (const [bid, b] of buttons) b.classList.toggle('active', bid === active)
+      emit(active)
     },
   }
 }

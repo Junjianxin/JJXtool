@@ -156,7 +156,21 @@ const samples: Record<string, Case> = {
   ipcalc: { input: '192.168.1.10/24' },
   color: { input: '#0f6e56' },
   textdiff: { input: 'a\n===分隔符===\nb' },
-  crontab: { input: '*/5 * * * *' },
+  crontab: {
+    input: '0 0/30 * * * ? *',
+    assert: (out) => {
+      if (!out.includes('每 30 分钟') && !out.includes('每30分钟') && !out.includes('每 30 分钟执行')) {
+        // describeCron returns "每 30 分钟执行"
+        if (!/每\s*30\s*分钟/.test(out)) throw new Error('cron desc missing 30 min: ' + out.slice(0, 200))
+      }
+      const times = [...out.matchAll(/\d{4}\/\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2}/g)].map((m) => m[0]!)
+      if (times.length < 2) throw new Error('cron next runs missing')
+      const t0 = new Date(times[0]!.replace(/\//g, '-'))
+      const t1 = new Date(times[1]!.replace(/\//g, '-'))
+      const diffMin = (t1.getTime() - t0.getTime()) / 60000
+      if (diffMin < 29 || diffMin > 31) throw new Error(`expected ~30min gap, got ${diffMin}`)
+    },
+  },
   text: { input: 'B\nA\nA' },
   datavalidation: { input: '01 02 03' },
 }

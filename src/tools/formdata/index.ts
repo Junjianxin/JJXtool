@@ -38,8 +38,16 @@ function toForm(obj: Record<string, unknown>): string {
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(obj)) {
     if (Array.isArray(value)) {
-      for (const item of value) params.append(key, String(item))
+      for (const item of value) {
+        if (item !== null && typeof item === 'object') {
+          throw new Error(`字段 "${key}" 含嵌套对象/数组，请先展平或 JSON 序列化`)
+        }
+        params.append(key, String(item))
+      }
     } else if (value !== undefined && value !== null) {
+      if (typeof value === 'object') {
+        throw new Error(`字段 "${key}" 为对象，表单编码不支持嵌套，请先展平`)
+      }
       params.append(key, String(value))
     }
   }

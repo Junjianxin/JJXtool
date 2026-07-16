@@ -9,7 +9,6 @@ export interface ToolMeta {
 
 /** 单一事实来源：工具元数据 */
 export const toolCatalog: ToolMeta[] = [
-  { id: 'json', title: 'JSON 格式化', category: 'codec', keywords: ['json', '美化', '压缩'] },
   { id: 'base64', title: 'Base64 编解码', category: 'codec', keywords: ['base64'] },
   { id: 'url', title: 'URL 编解码', category: 'codec', keywords: ['url', 'encode'] },
   { id: 'unicode', title: 'Unicode 转义', category: 'codec', keywords: ['unicode', '\\u'] },
@@ -26,6 +25,7 @@ export const toolCatalog: ToolMeta[] = [
   { id: 'sm', title: 'SM2 / SM3 / SM4', category: 'crypto', keywords: ['国密', 'sm2', 'sm3', 'sm4'] },
   { id: 'bcrypt', title: 'Bcrypt', category: 'crypto', keywords: ['bcrypt', '密码'] },
 
+  { id: 'json', title: 'JSON 格式化', category: 'format', keywords: ['json', '美化', '压缩'] },
   { id: 'html', title: 'HTML 格式化', category: 'format', keywords: ['html'] },
   { id: 'xml', title: 'XML 格式化', category: 'format', keywords: ['xml'] },
   { id: 'sql', title: 'SQL 格式化', category: 'format', keywords: ['sql'] },

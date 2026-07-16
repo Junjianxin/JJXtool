@@ -1,6 +1,6 @@
 {
   "name": "jjxtool",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "type": "module",
   "description": "JJXtool-本地优先的开发者工具站，偏向爬虫/逆向领域，感兴趣的朋友可以给个star支持一下",
@@ -9,6 +9,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "smoke": "vite-node scripts/smoke-tools.ts",
+    "deep-test": "vite-node scripts/deep-test.ts",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"

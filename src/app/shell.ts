@@ -126,7 +126,7 @@ export function createShell(): void {
   }
 
   function selectTool(id: string): void {
-    const meta = getToolMeta(resolveToolId(id)) || getToolMeta('json')!
+    const meta = getToolMeta(resolveToolId(id)) || getToolMeta('base64')!
     const tool = getTool(meta.id)
     if (!tool) {
       showToast(`工具尚未注册: ${meta.id}`, 'error')
@@ -168,7 +168,8 @@ export function createShell(): void {
   }
 
   async function runConvert(): Promise<void> {
-    const tool = getTool(currentToolId)
+    const startedToolId = currentToolId
+    const tool = getTool(startedToolId)
     if (!tool) return
     const input = els.input.value
     if (!input.trim() && !tool.allowEmpty) {
@@ -177,17 +178,22 @@ export function createShell(): void {
     }
     try {
       const result = await tool.convert(input, ctx)
-      els.output.value = result
-      updateStats()
+      // 异步转换期间若已切换工具，只记历史，不污染当前输出区
+      if (currentToolId === startedToolId) {
+        els.output.value = result
+        updateStats()
+        showToast('已转换')
+      } else {
+        showToast(`「${getToolMeta(startedToolId)?.title ?? startedToolId}」转换完成（已写入历史）`)
+      }
       history = addHistory(history, {
-        tool: currentToolId,
+        tool: startedToolId,
         preview: (result || input).slice(0, 48),
         input,
         output: result,
       })
       historyPage = 1
       renderHistory()
-      showToast('已转换')
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
       showToast(msg, 'error')
@@ -497,11 +503,11 @@ export function createShell(): void {
   })
 
   document.getElementById('brandLink')!.addEventListener('click', () => {
-    setToolHash('json')
+    setToolHash('base64')
   })
 
   buildNav()
   renderHistory()
   onRouteChange((id) => selectTool(id))
-  if (!location.hash) setToolHash('json')
+  if (!location.hash) setToolHash('base64')
 }

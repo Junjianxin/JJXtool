@@ -57,9 +57,10 @@ export default {
           }
         }
       }
+      const shellSingle = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`
       let curl = 'curl'
       for (const [key, value] of Object.entries(headers)) {
-        curl += ` \\\n  -H '${key}: ${value}'`
+        curl += ` \\\n  -H ${shellSingle(`${key}: ${value}`)}`
       }
       curl += ' \\\n  "https://example.com/api"'
       return curl

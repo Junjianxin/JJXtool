@@ -17,6 +17,7 @@
 - **工作台体验**：分类侧栏、关键词搜索、主题切换、历史记录（搜索 / 分页 / 单条删除）
 - **示例提示**：每个工具（含子模式）都有输入 / 输出示例 placeholder，切换「格式化 / 压缩」等选项时示例会跟着变
 - **JS 格式化**：基于 Prettier 美化、Terser 压缩，可调缩进 / 引号 / 分号（按需加载）
+- **Crontab 双向**：表达式 ↔ 中文说明，支持 5/6/7 段（含 Quartz），并计算真实下次执行时间
 - **双端可用**：同一套前端可跑在浏览器，也可打包成 Windows 安装包 / exe
 - **轻量技术栈**：Vite + 原生 TypeScript，无 Vue / React 运行时负担
 
@@ -41,6 +42,9 @@ npm run preview
 
 # 工具冒烟测试（建议提交前跑一遍）
 npm run smoke
+
+# 深度功能测试（多模式 / 往返 / UTF-8 等）
+npm run deep-test
 ```
 
 打开浏览器访问开发服务器地址即可使用。`npm run build` 会把静态资源输出到 `dist/`，可部署到任意静态站点或本地打开预览。
@@ -97,15 +101,15 @@ scripts\tauri-build.bat
 | 类型 | 路径示例 |
 |------|----------|
 | 可执行文件 | `release/JJXtool.exe` |
-| NSIS 安装包 | `release/JJXtool_1.5.0_x64-setup.exe` |
-| MSI 安装包 | `release/JJXtool_1.5.0_x64_en-US.msi` |
+| NSIS 安装包 | `release/JJXtool_1.6.0_x64-setup.exe` |
+| MSI 安装包 | `release/JJXtool_1.6.0_x64_en-US.msi` |
 
 说明：
 
 - 首次打包会下载并编译大量 Rust 依赖，耗时较长；之后增量构建会快很多
 - 双击安装包安装，或直接运行 `JJXtool.exe` 即可使用
 - 应用图标来自 `src-tauri/icons/`；源图可放在 `assets/jjxtool-icon.png`，用 `npx tauri icon <图片>` 重新生成各尺寸
-- 安装包文件名中的版本号以 `src-tauri/tauri.conf.json` / `package.json` 的 `version` 为准（当前为 **1.5.0**）
+- 安装包文件名中的版本号以 `src-tauri/tauri.conf.json` / `package.json` 的 `version` 为准（当前为 **1.6.0**）
 
 ---
 
@@ -123,7 +127,7 @@ scripts\tauri-build.bat
 
 ### Logo
 
-点击左上角 Logo / 标题，会回到 **JSON 格式化**（默认首页工具）。Logo 使用按钮而非超链接，避免桌面版右键「复制链接」得到外部浏览器无法打开的地址。
+点击左上角 Logo / 标题，会回到 **Base64 编解码**（默认首页工具）。Logo 使用按钮而非超链接，避免桌面版右键「复制链接」得到外部浏览器无法打开的地址。
 
 ### 历史记录
 
@@ -158,12 +162,11 @@ scripts\tauri-build.bat
 
 | 工具 | 说明 |
 |------|------|
-| JSON 格式化 | JSON 美化 / 压缩 |
-| Base64 编解码 | 文本 Base64 编码与解码 |
+| Base64 编解码 | 文本 Base64 编码与解码（默认首页） |
 | URL 编解码 | URL encode / decode |
 | Unicode 转义 | `\uXXXX`、URL 百分号与明文互转 |
-| Hex 编解码 | 十六进制与文本互转 |
-| JWT 解码 | 解析 JWT header / payload |
+| Hex 编解码 | 十六进制与文本互转（UTF-8） |
+| JWT 解码 | 解析 JWT header / payload（支持中文 payload） |
 | HTML 编码 | HTML 实体编码与解码 |
 | Gzip 编解码 | Gzip 压缩 / 解压（Base64 等） |
 | Punycode | 国际化域名 IDN 转换 |
@@ -183,6 +186,7 @@ scripts\tauri-build.bat
 
 | 工具 | 说明 |
 |------|------|
+| JSON 格式化 | JSON 美化 / 压缩 |
 | HTML 格式化 | HTML 美化 / 压缩 |
 | XML 格式化 | XML 美化 / 压缩 |
 | SQL 格式化 | SQL 美化 |
@@ -236,7 +240,7 @@ scripts\tauri-build.bat
 | 工具 | 说明 |
 |------|------|
 | 文本比对 | 用 `===分隔符===` 分隔两段文本做 diff |
-| Crontab 解析 | Cron 表达式说明 |
+| Crontab 解析 | Cron ↔ 中文说明（支持 5/6/7 段），并计算真实下次执行时间 |
 | 文本处理 | 大小写、去重、排序、统计等 |
 | 校验码 | CRC / BCC / LRC 等 |
 
@@ -260,7 +264,8 @@ JJXtool/
 │   └── logo.png
 ├── scripts/
 │   ├── tauri-build.bat        # Windows 下一键打包（自动加载 MSVC）
-│   └── smoke-tools.ts         # 全部工具冒烟测试（happy-dom）
+│   ├── smoke-tools.ts         # 全部工具冒烟测试（happy-dom）
+│   └── deep-test.ts           # 多模式 / 往返深度测试
 ├── release/                   # 打包产物输出目录（本地生成，一般不入库）
 ├── dist/                      # Web 生产构建输出（本地生成）
 ├── src/
@@ -335,6 +340,7 @@ JJXtool/
 | `npm run build` | 构建 Web 静态资源到 `dist/` |
 | `npm run preview` | 预览生产构建 |
 | `npm run smoke` | 跑全部工具冒烟测试 |
+| `npm run deep-test` | 跑多模式 / 往返深度测试 |
 | `npm run tauri:dev` | 桌面开发模式（Vite + 原生窗口） |
 | `npm run tauri:build` | 构建桌面 exe 与安装包 |
 | `scripts\tauri-build.bat` | Windows 下带 MSVC 环境的打包脚本 |
@@ -366,6 +372,19 @@ A: 目前主要是二维码生成。其余编解码 / 加解密 / 格式化 / �
 
 **Q: RSA 冒烟测试为什么是 WARN？**  
 A: RSA 加解密需要先粘贴 PEM 密钥（或先生成密钥对），空密钥时会提示输入，属于预期行为。
+
+---
+
+## 更新记录
+
+### v1.6.0
+
+- **默认首页**：Logo / 默认路由改为 Base64；JSON 归入「格式化」分类
+- **Crontab**：表达式 ↔ 中文说明，支持 5/6/7 段与真实下次执行时间；修复六段秒级表达式误判
+- **编解码修复**：Hex / JWT 正确处理 UTF-8；ASCII 连续十六进制按字节拆分；CSV 支持 `""` 转义
+- **爬虫辅助**：Cookie 解析跳过 Path/HttpOnly 等属性；Headers→cURL 正确转义单引号；表单嵌套对象明确报错
+- **加解密 / 时间戳**：RSA / SM2 生成密钥对支持空输入；时间戳「秒/毫秒」状态不再串台
+- **稳定性**：异步转换期间切换工具不再污染当前输出；新增 `npm run deep-test`
 
 ---
 

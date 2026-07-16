@@ -36,9 +36,10 @@ export default {
   convert(input) {
     try {
       if (mode === 'encode') {
+        const bytes = new TextEncoder().encode(input)
         let hex = ''
-        for (let i = 0; i < input.length; i++) {
-          const hexChar = input.charCodeAt(i).toString(16).padStart(2, '0')
+        for (const byte of bytes) {
+          const hexChar = byte.toString(16).padStart(2, '0')
           switch (format) {
             case 'space':
               hex += hexChar + ' '
@@ -60,11 +61,12 @@ export default {
         .replace(/\\x/gi, '')
         .replace(/\s+/g, '')
         .replace(/[^0-9a-fA-F]/g, '')
-      let str = ''
+      if (cleanHex.length % 2 !== 0) throw new Error('Hex 长度必须为偶数')
+      const bytes = new Uint8Array(cleanHex.length / 2)
       for (let i = 0; i < cleanHex.length; i += 2) {
-        str += String.fromCharCode(parseInt(cleanHex.substr(i, 2), 16))
+        bytes[i / 2] = parseInt(cleanHex.slice(i, i + 2), 16)
       }
-      return str
+      return new TextDecoder().decode(bytes)
     } catch (e) {
       throw new Error('Hex转换失败: ' + (e as Error).message)
     }

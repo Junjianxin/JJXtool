@@ -22,6 +22,7 @@ export default {
   title: 'SM2 / SM3 / SM4',
   category: 'crypto',
   keywords: ['国密', 'sm2', 'sm3', 'sm4'],
+  allowEmpty: true,
   renderOptions(el, ctx) {
     smType = 'SM3'
     smMode = 'encrypt'

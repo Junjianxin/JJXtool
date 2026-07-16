@@ -34,7 +34,13 @@ export default {
       ],
       (id) => {
         mode = id
-        if (typeSel) typeSel.disabled = id === 'toDate' || id === 'now'
+        if (typeSel) {
+          typeSel.disabled = id === 'toDate' || id === 'now'
+          if (id === 'toDate' || id === 'now') {
+            timestampType = 'ms'
+            typeSel.value = 'ms'
+          }
+        }
       },
       { ctx, toolId: 'timestamp' },
     )
@@ -60,7 +66,8 @@ export default {
       }
       if (mode === 'toDate') {
         let timestamp = parseInt(input.trim(), 10)
-        if (timestampType === 's' || timestamp < 10000000000) timestamp *= 1000
+        // 仅按数值位数启发式：< 1e10 视为秒，避免被「日期→时间戳」的秒选项污染
+        if (timestamp < 10000000000) timestamp *= 1000
         const date = new Date(timestamp)
         if (isNaN(date.getTime())) throw new Error('无效的时间戳')
         return formatDate(date)

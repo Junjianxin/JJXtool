@@ -6,7 +6,7 @@ let mode = 'format'
 export default {
   id: 'json',
   title: 'JSON 格式化',
-  category: 'codec',
+  category: 'format',
   keywords: ['json', '美化', '压缩'],
   renderOptions(el, ctx) {
     mode = 'format'
