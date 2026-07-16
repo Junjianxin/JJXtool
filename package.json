@@ -1,6 +1,6 @@
 {
   "name": "jjxtool",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "description": "JJXtool-本地优先的开发者工具站，偏向爬虫/逆向领域，感兴趣的朋友可以给个star支持一下",
@@ -19,7 +19,9 @@
     "js-yaml": "^5.2.1",
     "jsencrypt": "^3.3.2",
     "pinyin-pro": "^3.28.1",
-    "sm-crypto": "^0.3.13"
+    "prettier": "^3.9.5",
+    "sm-crypto": "^0.3.13",
+    "terser": "^5.49.0"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4",
@@ -28,6 +30,7 @@
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.10.0",
     "@types/sm-crypto": "^0.3.4",
+    "@types/terser": "^3.8.1",
     "happy-dom": "^20.10.6",
     "typescript": "^5.7.2",
     "vite": "^6.0.3",

@@ -29,7 +29,7 @@ export const toolCatalog: ToolMeta[] = [
   { id: 'html', title: 'HTML 格式化', category: 'format', keywords: ['html'] },
   { id: 'xml', title: 'XML 格式化', category: 'format', keywords: ['xml'] },
   { id: 'sql', title: 'SQL 格式化', category: 'format', keywords: ['sql'] },
-  { id: 'jsmin', title: 'JS 压缩', category: 'format', keywords: ['javascript', 'minify'] },
+  { id: 'jsmin', title: 'JS 格式化', category: 'format', keywords: ['javascript', 'js', 'prettier', 'beautify', '格式化', 'minify', '压缩'] },
 
   { id: 'timestamp', title: '时间戳转换', category: 'convert', keywords: ['时间', 'timestamp'] },
   { id: 'radix', title: '进制转换', category: 'convert', keywords: ['进制', 'binary'] },

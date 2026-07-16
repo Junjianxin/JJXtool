@@ -16,6 +16,7 @@
 - **工具齐全**：7 个分类、**51** 个工具（编解码、加解密、格式化、转换、爬虫、生成、其他）
 - **工作台体验**：分类侧栏、关键词搜索、主题切换、历史记录（搜索 / 分页 / 单条删除）
 - **示例提示**：每个工具（含子模式）都有输入 / 输出示例 placeholder，切换「格式化 / 压缩」等选项时示例会跟着变
+- **JS 格式化**：基于 Prettier 美化、Terser 压缩，可调缩进 / 引号 / 分号（按需加载）
 - **双端可用**：同一套前端可跑在浏览器，也可打包成 Windows 安装包 / exe
 - **轻量技术栈**：Vite + 原生 TypeScript，无 Vue / React 运行时负担
 
@@ -96,15 +97,15 @@ scripts\tauri-build.bat
 | 类型 | 路径示例 |
 |------|----------|
 | 可执行文件 | `release/JJXtool.exe` |
-| NSIS 安装包 | `release/JJXtool_1.4.0_x64-setup.exe` |
-| MSI 安装包 | `release/JJXtool_1.4.0_x64_en-US.msi` |
+| NSIS 安装包 | `release/JJXtool_1.5.0_x64-setup.exe` |
+| MSI 安装包 | `release/JJXtool_1.5.0_x64_en-US.msi` |
 
 说明：
 
 - 首次打包会下载并编译大量 Rust 依赖，耗时较长；之后增量构建会快很多
 - 双击安装包安装，或直接运行 `JJXtool.exe` 即可使用
 - 应用图标来自 `src-tauri/icons/`；源图可放在 `assets/jjxtool-icon.png`，用 `npx tauri icon <图片>` 重新生成各尺寸
-- 安装包文件名中的版本号以 `src-tauri/tauri.conf.json` / `package.json` 的 `version` 为准（当前为 **1.4.0**）
+- 安装包文件名中的版本号以 `src-tauri/tauri.conf.json` / `package.json` 的 `version` 为准（当前为 **1.5.0**）
 
 ---
 
@@ -120,9 +121,13 @@ scripts\tauri-build.bat
 
 输入、输出框的灰色提示文字是**示例**，会随工具与子模式切换；真正转换时不会把 placeholder 当成输入。
 
+### Logo
+
+点击左上角 Logo / 标题，会回到 **JSON 格式化**（默认首页工具）。Logo 使用按钮而非超链接，避免桌面版右键「复制链接」得到外部浏览器无法打开的地址。
+
 ### 历史记录
 
-- 每次成功转换会写入本地历史（`localStorage`）
+- 每次成功转换会写入本地历史（浏览器 / 桌面 WebView 的 `localStorage`，键名 `devtoolsHistory`）
 - 支持按关键词搜索、分页浏览
 - 点击某条历史可恢复当时的工具、输入与输出
 - 每条右侧垃圾桶可删除单条；顶部「清空」删除全部
@@ -181,7 +186,7 @@ scripts\tauri-build.bat
 | HTML 格式化 | HTML 美化 / 压缩 |
 | XML 格式化 | XML 美化 / 压缩 |
 | SQL 格式化 | SQL 美化 |
-| JS 压缩 | JavaScript minify |
+| JS 格式化 | JavaScript 美化（Prettier）/ 压缩（Terser），可调缩进、引号、分号 |
 
 ### 转换
 
@@ -316,6 +321,7 @@ JJXtool/
 | 语言 | TypeScript |
 | UI | 原生 DOM + CSS（无前端框架） |
 | 加密 / 工具库 | crypto-js、jsencrypt、sm-crypto、bcryptjs、js-yaml、pinyin-pro |
+| JS 格式化 | Prettier（美化，按需加载）、Terser（压缩，按需加载） |
 | 桌面 | Tauri 2（Rust + WebView2） |
 | 冒烟测试 | happy-dom + vite-node |
 

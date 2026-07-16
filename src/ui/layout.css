@@ -68,8 +68,11 @@ a {
   padding: 2px 0;
   min-width: 0;
   flex-shrink: 0;
-  text-decoration: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
   color: inherit;
+  font: inherit;
 }
 
 .brand-logo {

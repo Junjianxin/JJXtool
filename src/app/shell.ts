@@ -496,6 +496,10 @@ export function createShell(): void {
     }
   })
 
+  document.getElementById('brandLink')!.addEventListener('click', () => {
+    setToolHash('json')
+  })
+
   buildNav()
   renderHistory()
   onRouteChange((id) => selectTool(id))

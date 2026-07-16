@@ -185,8 +185,14 @@ export const toolPlaceholders: Record<string, ToolPlaceholderConfig> = {
     output: '示例输出：格式化后的 SQL',
   },
   jsmin: {
-    input: '示例：function hello ( name ) {\n  console.log( name );\n}',
-    output: '示例输出：function hello(name){console.log(name);}',
+    format: {
+      input: '示例：function hello(name){if(name){console.log("hi "+name)}}',
+      output: '示例输出：\nfunction hello(name) {\n  if (name) {\n    console.log("hi " + name);\n  }\n}\n',
+    },
+    compress: {
+      input: '示例：\nfunction hello(name) {\n  if (name) {\n    console.log("hi " + name);\n  }\n}\n',
+      output: '示例输出：function hello(name){name&&console.log("hi "+name)}',
+    },
   },
 
   timestamp: {

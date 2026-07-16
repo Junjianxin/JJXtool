@@ -79,7 +79,14 @@ const samples: Record<string, Case> = {
   html: { input: '<div><span>a</span></div>' },
   xml: { input: '<root><a>1</a></root>' },
   sql: { input: 'select * from t where id=1' },
-  jsmin: { input: 'const a = 1; // c\nconst b = 2;' },
+  jsmin: {
+    input: 'const a=1;function hi(n){if(n){return"x"+n}}',
+    assert: (out) => {
+      if (!out.includes('\n') || !out.includes('function hi')) {
+        throw new Error('js format expected newlines')
+      }
+    },
+  },
   timestamp: { input: '1710000000' },
   radix: { input: '255' },
   csv: { input: 'a,b\n1,2' },
