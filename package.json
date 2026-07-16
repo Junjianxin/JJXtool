@@ -1,6 +1,6 @@
 {
   "name": "jjxtool",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "description": "JJXtool-本地优先的开发者工具站，偏向爬虫/逆向领域，感兴趣的朋友可以给个star支持一下",
