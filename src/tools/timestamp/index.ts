@@ -21,7 +21,7 @@ export default {
   category: 'convert',
   keywords: ['时间', 'timestamp'],
   allowEmpty: true,
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'toDate'
     timestampType = 'ms'
     let typeSel: HTMLSelectElement | null = null
@@ -36,6 +36,7 @@ export default {
         mode = id
         if (typeSel) typeSel.disabled = id === 'toDate' || id === 'now'
       },
+      { ctx, toolId: 'timestamp' },
     )
     typeSel = selectControl(el, [
       { value: 'ms', label: '毫秒', selected: true },

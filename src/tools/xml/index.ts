@@ -34,7 +34,7 @@ export default {
   title: 'XML 格式化',
   category: 'format',
   keywords: ['xml'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'format'
     toggleGroup(
       el,
@@ -45,6 +45,7 @@ export default {
       (id) => {
         mode = id
       },
+      { ctx, toolId: 'xml' },
     )
   },
   convert(input) {

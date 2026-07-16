@@ -14,7 +14,7 @@ export default {
   title: 'cURL 转 Python',
   category: 'convert',
   keywords: ['curl', 'requests'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     library = 'requests'
     const sel = selectControl(el, [
       { value: 'requests', label: 'requests', selected: true },

@@ -4,6 +4,8 @@ export interface ToolContext {
   setExtraOutput: (html: string | null) => void
   getInput: () => string
   setOutput: (value: string) => void
+  /** 按当前子模式更新输入/输出示例提示 */
+  setPlaceholders: (input: string, output: string) => void
 }
 
 export interface ToolModule {
@@ -11,7 +13,7 @@ export interface ToolModule {
   title: string
   category: CategoryId
   keywords?: string[]
-  renderOptions(el: HTMLElement): void
+  renderOptions(el: HTMLElement, ctx: ToolContext): void
   convert(input: string, ctx?: ToolContext): string | Promise<string>
   /** 特殊工具可完全接管舞台面板 */
   renderPanel?(root: HTMLElement, ctx: ToolContext): void

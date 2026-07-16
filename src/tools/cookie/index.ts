@@ -3,12 +3,20 @@ import { toggleGroup } from '@/ui/options'
 
 let mode = 'parse'
 
+function safeDecodeURIComponent(value: string): string {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
 export default {
   id: 'cookie',
   title: 'Cookie 解析',
   category: 'crawler',
   keywords: ['cookie'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'parse'
     toggleGroup(
       el,
@@ -19,6 +27,7 @@ export default {
       (id) => {
         mode = id
       },
+      { ctx, toolId: 'cookie' },
     )
   },
   convert(input) {
@@ -29,7 +38,7 @@ export default {
           const [key, ...valueParts] = pair.split('=')
           if (key && key.trim()) {
             const value = valueParts.join('=')
-            cookies[key.trim()] = value ? decodeURIComponent(value.trim()) : ''
+            cookies[key.trim()] = value ? safeDecodeURIComponent(value.trim()) : ''
           }
         }
         return JSON.stringify(cookies, null, 2)

@@ -28,7 +28,7 @@ export default {
   title: 'CSV 转 JSON',
   category: 'convert',
   keywords: ['csv'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     delimiter = ','
     hasHeader = true
     const sel = selectControl(el, [

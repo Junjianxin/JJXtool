@@ -101,7 +101,7 @@ export default {
   title: 'HTTP / cURL 转代码',
   category: 'crawler',
   keywords: ['http', 'curl', 'fetch', 'requests', 'httpx', 'aiohttp', 'snippet'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     target = 'python-requests'
     const sel = selectControl(el, [
       { value: 'python-requests', label: 'Python requests', selected: true },

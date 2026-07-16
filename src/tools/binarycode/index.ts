@@ -69,7 +69,7 @@ export default {
   title: '原码/反码/补码',
   category: 'convert',
   keywords: ['原码', '反码', '补码', '二进制'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     bits = 8
     mode = 'fromInt'
     toggleGroup(
@@ -81,6 +81,7 @@ export default {
       (id) => {
         mode = id
       },
+      { ctx, toolId: 'binarycode' },
     )
     const sel = selectControl(el, [
       { value: '8', label: '8 位', selected: true },

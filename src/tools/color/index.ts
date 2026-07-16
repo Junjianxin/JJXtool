@@ -101,7 +101,7 @@ export default {
   title: '颜色转换',
   category: 'generate',
   keywords: ['color', '颜色', 'hex', 'rgb', 'hsl'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     hint(el, '支持 #RGB / #RRGGBB / rgb() / hsl()')
   },
   convert(input, ctx?: ToolContext) {

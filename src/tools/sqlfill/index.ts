@@ -35,7 +35,7 @@ export default {
   title: 'SQL 参数填充',
   category: 'convert',
   keywords: ['sql', '参数', 'placeholder', '?'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     hint(el, 'SQL 含 ?，空行后写 ---，再写 JSON 数组或逗号分隔参数')
   },
   convert(input) {

@@ -8,7 +8,7 @@ export default {
   title: '文本处理',
   category: 'other',
   keywords: ['文本', 'text', '大小写', '去重', '排序'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'upper'
     const sel = selectControl(el, [
       { value: 'upper', label: '转大写', selected: true },
@@ -19,7 +19,9 @@ export default {
       { value: 'addlineno', label: '加行号' },
       { value: 'rmempty', label: '去空行' },
       { value: 'stats', label: '统计' },
-    ])
+    ],
+      { ctx, toolId: 'text' },
+    )
     sel.addEventListener('change', () => {
       mode = sel.value
     })

@@ -86,7 +86,7 @@ export default {
   title: '序列化转换',
   category: 'convert',
   keywords: ['json', 'xml', 'yaml', '序列化'],
-  renderOptions(container) {
+  renderOptions(container, ctx) {
     fromFmt = 'json'
     toFmt = 'yaml'
     const fromSel = selectControl(container, [

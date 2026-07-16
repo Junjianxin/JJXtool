@@ -1,6 +1,6 @@
 import JSEncrypt from 'jsencrypt'
 import type { ToolModule } from '@/core/types'
-import { el, selectControl } from '@/ui/options'
+import { el, selectControl, syncPlaceholders } from '@/ui/options'
 
 let action = 'encrypt'
 let keySize = '2048'
@@ -11,7 +11,7 @@ export default {
   title: 'RSA 非对称',
   category: 'crypto',
   keywords: ['rsa'],
-  renderOptions(container) {
+  renderOptions(container, ctx) {
     action = 'encrypt'
     keySize = '2048'
     rsaKey = ''
@@ -21,6 +21,7 @@ export default {
       { value: 'decrypt', label: '私钥解密' },
       { value: 'gen', label: '生成密钥对' },
     ])
+    syncPlaceholders(ctx, 'rsa', 'encrypt')
     const sizeSel = selectControl(container, [
       { value: '1024', label: '1024 bit (快)' },
       { value: '2048', label: '2048 bit (标准)', selected: true },
@@ -39,6 +40,7 @@ export default {
 
     const syncUi = () => {
       action = actionSel.value
+      syncPlaceholders(ctx, 'rsa', action)
       if (action === 'gen') {
         keyArea.style.display = 'none'
         sizeSel.style.display = ''

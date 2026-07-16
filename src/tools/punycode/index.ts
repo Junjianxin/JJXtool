@@ -137,7 +137,7 @@ export default {
   title: 'Punycode',
   category: 'codec',
   keywords: ['punycode', 'idn', '域名', '中文域名'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'encode'
     toggleGroup(
       el,
@@ -148,6 +148,7 @@ export default {
       (id) => {
         mode = id
       },
+      { ctx, toolId: 'punycode' },
     )
   },
   convert(input) {

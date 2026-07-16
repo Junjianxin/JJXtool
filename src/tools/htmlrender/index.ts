@@ -8,7 +8,7 @@ export default {
   title: 'HTML 渲染',
   category: 'crawler',
   keywords: ['preview', '渲染'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     useSandbox = true
     hint(el, '渲染预览')
     const cb = checkbox(el, '沙箱模式', true)

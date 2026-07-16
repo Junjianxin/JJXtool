@@ -28,7 +28,7 @@ export default {
   title: 'HTML 格式化',
   category: 'format',
   keywords: ['html'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'format'
     toggleGroup(
       el,
@@ -39,6 +39,7 @@ export default {
       (id) => {
         mode = id
       },
+      { ctx, toolId: 'html' },
     )
   },
   convert(input) {

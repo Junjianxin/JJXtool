@@ -8,7 +8,7 @@ export default {
   title: 'Headers 解析',
   category: 'crawler',
   keywords: ['headers', 'http'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'parse'
     toggleGroup(
       el,
@@ -20,6 +20,7 @@ export default {
       (id) => {
         mode = id
       },
+      { ctx, toolId: 'headers' },
     )
   },
   convert(input) {

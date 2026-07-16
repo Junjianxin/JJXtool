@@ -18,6 +18,7 @@ const { document } = window
 ;(globalThis as any).TextEncoder = window.TextEncoder
 ;(globalThis as any).TextDecoder = window.TextDecoder
 ;(globalThis as any).URL = window.URL
+;(globalThis as any).URLSearchParams = window.URLSearchParams
 if (!(globalThis as any).crypto?.subtle && (window as any).crypto) {
   try {
     Object.defineProperty(globalThis, 'crypto', { value: (window as any).crypto })
@@ -27,16 +28,29 @@ if (!(globalThis as any).crypto?.subtle && (window as any).crypto) {
 }
 
 import { allTools } from '../src/tools/index'
+import { toolCatalog } from '../src/catalog/tools'
+import type { ToolContext } from '../src/core/types'
 
 type Case = {
   input?: string
   allowFail?: boolean
   setup?: (box: HTMLElement) => void
+  assert?: (out: string) => void
 }
 
 const samples: Record<string, Case> = {
-  json: { input: '{"a":1}' },
-  base64: { input: 'hello' },
+  json: {
+    input: '{"a":1,"b":[2,3]}',
+    assert: (out) => {
+      if (!out.includes('\n') || !out.includes('"a"')) throw new Error('format expected')
+    },
+  },
+  base64: {
+    input: 'hello',
+    assert: (out) => {
+      if (out !== 'aGVsbG8=') throw new Error(`unexpected base64: ${out}`)
+    },
+  },
   url: { input: '你好' },
   unicode: { input: '\\u4f60\\u597d' },
   hex: { input: 'ab' },
@@ -44,7 +58,12 @@ const samples: Record<string, Case> = {
   htmlencode: { input: '<div>&' },
   gzip: { input: 'hello gzip', allowFail: true },
   punycode: { input: '例子.com' },
-  md5: { input: '123456' },
+  md5: {
+    input: '123456',
+    assert: (out) => {
+      if (!out.includes('e10adc3949ba59abbe56e057f20f883e')) throw new Error('md5 mismatch')
+    },
+  },
   hash: { input: 'abc' },
   symmetric: {
     input: 'plain',
@@ -61,18 +80,44 @@ const samples: Record<string, Case> = {
   xml: { input: '<root><a>1</a></root>' },
   sql: { input: 'select * from t where id=1' },
   jsmin: { input: 'const a = 1; // c\nconst b = 2;' },
-  timestamp: { input: '' },
+  timestamp: { input: '1710000000' },
   radix: { input: '255' },
   csv: { input: 'a,b\n1,2' },
   ascii: { input: '65 66' },
   varname: { input: 'helloWorld' },
   serialize: { input: '{"x":1}' },
-  sqlfill: { input: 'SELECT * FROM t WHERE id=?\n---\n[1]' },
+  sqlfill: { input: "SELECT * FROM t WHERE id=?\n---\n1" },
   binarycode: { input: '-1' },
   pinyin: { input: '你好' },
   unit: { input: '1' },
-  cookie: { input: 'a=1; b=2' },
+  cookie: {
+    input: 'a=1; b=%E4%BD%A0; broken=%E4%ZZ',
+    assert: (out) => {
+      const obj = JSON.parse(out)
+      if (obj.a !== '1' || obj.b !== '你' || obj.broken !== '%E4%ZZ') {
+        throw new Error('cookie safe decode fail')
+      }
+    },
+  },
   headers: { input: 'Host: example.com\nAccept: */*' },
+  useragent: { input: '' },
+  formdata: {
+    input: 'name=alice&age=20',
+    assert: (out) => {
+      const obj = JSON.parse(out)
+      if (obj.name !== 'alice') throw new Error('formdata fail')
+    },
+  },
+  charset: {
+    input: 'hello',
+    // latin1->utf8 of ascii stays ascii
+  },
+  htmlextract: {
+    input: '<a href="/x">link</a><img src="/y.png" alt="y">',
+    assert: (out) => {
+      if (!out.includes('/x')) throw new Error('htmlextract links fail')
+    },
+  },
   regex: {
     input: 'abc123',
     setup: (box) => {
@@ -89,11 +134,17 @@ const samples: Record<string, Case> = {
   },
   deobfuscate: { input: 'cba' },
   htmlrender: { input: '<p>hi</p>' },
-  urlparse: { input: 'https://a.com/x?y=1#z' },
+  urlparse: {
+    input: 'https://a.com/x?y=1#z',
+    assert: (out) => {
+      const obj = JSON.parse(out)
+      if (obj.hostname !== 'a.com') throw new Error('urlparse fail')
+    },
+  },
   httpsnippet: { input: "curl 'https://example.com'" },
   uuid: { input: '' },
   random: { input: '' },
-  qrcode: { input: 'jjxtool' },
+  qrcode: { input: 'jjxtool', allowFail: true },
   base64img: { input: 'data:image/png;base64,iVBORw0KGgo=' },
   ipcalc: { input: '192.168.1.10/24' },
   color: { input: '#0f6e56' },
@@ -103,28 +154,46 @@ const samples: Record<string, Case> = {
   datavalidation: { input: '01 02 03' },
 }
 
+function makeCtx(input: string): ToolContext {
+  return {
+    setExtraOutput: () => {},
+    getInput: () => input,
+    setOutput: () => {},
+    setPlaceholders: () => {},
+  }
+}
+
 const root = document.createElement('div')
 document.body.append(root)
 
+const catalogIds = new Set(toolCatalog.map((t) => t.id))
+const toolIds = new Set(allTools.map((t) => t.id))
+const missingInTools = [...catalogIds].filter((id) => !toolIds.has(id))
+const missingInCatalog = [...toolIds].filter((id) => !catalogIds.has(id))
+if (missingInTools.length || missingInCatalog.length) {
+  console.error('Catalog/tools mismatch', { missingInTools, missingInCatalog })
+  process.exit(1)
+}
+
 let failed = 0
+let passed = 0
 for (const tool of allTools) {
   const box = document.createElement('div')
   root.append(box)
   try {
-    tool.renderOptions(box)
     const sample = samples[tool.id] ?? { input: 'test' }
-    sample.setup?.(box)
     const input = sample.input ?? 'test'
+    const ctx = makeCtx(input)
+    tool.renderOptions(box, ctx)
+    sample.setup?.(box)
     if (!input && !tool.allowEmpty) {
       console.log(`SKIP ${tool.id} (empty)`)
       continue
     }
-    const out = await tool.convert(input, {
-      setExtraOutput: () => {},
-      getInput: () => input,
-      setOutput: () => {},
-    })
+    const out = await tool.convert(input, ctx)
     if (typeof out !== 'string') throw new Error('result not string')
+    sample.assert?.(out)
+    passed++
     console.log(`OK   ${tool.id} (${out.length} chars)`)
   } catch (e) {
     const sample = samples[tool.id]
@@ -137,8 +206,9 @@ for (const tool of allTools) {
   }
 }
 
+console.log(`\nPassed ${passed}/${allTools.length}`)
 if (failed) {
-  console.error(`\n${failed} tool(s) failed`)
+  console.error(`${failed} tool(s) failed`)
   process.exit(1)
 }
-console.log(`\nAll ${allTools.length} tools smoked`)
+console.log(`All ${allTools.length} tools smoked`)

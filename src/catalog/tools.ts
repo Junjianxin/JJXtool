@@ -44,6 +44,10 @@ export const toolCatalog: ToolMeta[] = [
 
   { id: 'cookie', title: 'Cookie 解析', category: 'crawler', keywords: ['cookie'] },
   { id: 'headers', title: 'Headers 解析', category: 'crawler', keywords: ['headers', 'http'] },
+  { id: 'useragent', title: 'User-Agent', category: 'crawler', keywords: ['ua', 'user-agent', '浏览器'] },
+  { id: 'formdata', title: '表单 / Query 转换', category: 'crawler', keywords: ['form', 'query', 'urlencoded', '表单'] },
+  { id: 'charset', title: '乱码修复', category: 'crawler', keywords: ['乱码', 'gbk', 'utf8', 'charset'] },
+  { id: 'htmlextract', title: 'HTML 提取', category: 'crawler', keywords: ['html', 'extract', '链接', 'selector'] },
   { id: 'regex', title: '正则测试', category: 'crawler', keywords: ['regex', '正则'] },
   { id: 'jsonpath', title: 'JSON Path', category: 'crawler', keywords: ['jsonpath'] },
   { id: 'deobfuscate', title: '代码反混淆', category: 'crawler', keywords: ['反混淆', 'obfuscate'] },

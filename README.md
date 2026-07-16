@@ -2,17 +2,20 @@
 
 **JJXtool** 是本地优先的开发者工具站：选工具 → 粘贴数据 → 立刻得到结果。
 
-面向爬虫、JS 逆向、接口调试与日常开发，把常用编解码、加解密、格式化、转换与辅助工具集中在一个工作台里。支持 **浏览器 Web 版** 与 **Windows 桌面版（Tauri）**。
+面向爬虫、JS 逆向、接口调试与日常开发，把常用编解码、加解密、格式化、转换与爬虫辅助工具集中在一个工作台里。支持 **浏览器 Web 版** 与 **Windows 桌面版（Tauri）**。
 
 数据默认只在本机处理与存储，不上传服务器。
+
+> 喜欢爬虫 / 逆向的朋友，欢迎给个 Star 支持一下。
 
 ---
 
 ## 特性
 
 - **本地优先**：转换逻辑在浏览器 / 桌面 WebView 内完成，默认可离线使用
-- **工具齐全**：覆盖编解码、加解密、格式化、转换、爬虫辅助、生成与校验等 40+ 工具
-- **工作台体验**：分类侧栏、关键词搜索、主题切换、历史记录（搜索 + 分页）
+- **工具齐全**：7 个分类、**51** 个工具（编解码、加解密、格式化、转换、爬虫、生成、其他）
+- **工作台体验**：分类侧栏、关键词搜索、主题切换、历史记录（搜索 / 分页 / 单条删除）
+- **示例提示**：每个工具（含子模式）都有输入 / 输出示例 placeholder，切换「格式化 / 压缩」等选项时示例会跟着变
 - **双端可用**：同一套前端可跑在浏览器，也可打包成 Windows 安装包 / exe
 - **轻量技术栈**：Vite + 原生 TypeScript，无 Vue / React 运行时负担
 
@@ -34,6 +37,9 @@ npm run dev
 # 生产构建
 npm run build
 npm run preview
+
+# 工具冒烟测试（建议提交前跑一遍）
+npm run smoke
 ```
 
 打开浏览器访问开发服务器地址即可使用。`npm run build` 会把静态资源输出到 `dist/`，可部署到任意静态站点或本地打开预览。
@@ -90,14 +96,15 @@ scripts\tauri-build.bat
 | 类型 | 路径示例 |
 |------|----------|
 | 可执行文件 | `release/JJXtool.exe` |
-| NSIS 安装包 | `release/JJXtool_1.3.0_x64-setup.exe` |
-| MSI 安装包 | `release/JJXtool_1.3.0_x64_en-US.msi` |
+| NSIS 安装包 | `release/JJXtool_1.0.0_x64-setup.exe` |
+| MSI 安装包 | `release/JJXtool_1.0.0_x64_en-US.msi` |
 
 说明：
 
 - 首次打包会下载并编译大量 Rust 依赖，耗时较长；之后增量构建会快很多
-- 双击安装包安装，或直接运行 `jjxtool.exe` 即可使用
+- 双击安装包安装，或直接运行 `JJXtool.exe` 即可使用
 - 应用图标来自 `src-tauri/icons/`；源图可放在 `assets/jjxtool-icon.png`，用 `npx tauri icon <图片>` 重新生成各尺寸
+- 安装包文件名中的版本号以 `src-tauri/tauri.conf.json` / `package.json` 的 `version` 为准；上表为文档示例路径
 
 ---
 
@@ -105,17 +112,20 @@ scripts\tauri-build.bat
 
 ### 基本流程
 
-1. 左侧选择分类，或顶部搜索框输入关键词（如 `aes`、`curl`、`jwt`）
+1. 左侧选择分类，或顶部搜索框输入关键词（如 `aes`、`curl`、`jwt`、`ua`）
 2. 选择具体工具
-3. 在输入区粘贴数据，按需调整选项
+3. 在输入区粘贴数据，按需调整上方子选项（如「格式化 / 压缩」「编码 / 解码」）
 4. 点击转换，或使用快捷键执行
-5. 结果出现在输出区，可一键复制
+5. 结果出现在输出区，可一键复制 / 下载
+
+输入、输出框的灰色提示文字是**示例**，会随工具与子模式切换；真正转换时不会把 placeholder 当成输入。
 
 ### 历史记录
 
 - 每次成功转换会写入本地历史（`localStorage`）
 - 支持按关键词搜索、分页浏览
 - 点击某条历史可恢复当时的工具、输入与输出
+- 每条右侧垃圾桶可删除单条；顶部「清空」删除全部
 - 切换工具时会清空当前输入输出；从历史恢复时不会误清空
 
 ### 主题
@@ -137,7 +147,7 @@ scripts\tauri-build.bat
 
 ## 工具一览
 
-当前共 **7** 个分类、**47** 个工具（以 `src/catalog/tools.ts` 为准）。
+当前共 **7** 个分类、**51** 个工具（以 `src/catalog/tools.ts` 为准）。
 
 ### 编解码
 
@@ -146,7 +156,7 @@ scripts\tauri-build.bat
 | JSON 格式化 | JSON 美化 / 压缩 |
 | Base64 编解码 | 文本 Base64 编码与解码 |
 | URL 编解码 | URL encode / decode |
-| Unicode 转义 | `\uXXXX` 与明文互转 |
+| Unicode 转义 | `\uXXXX`、URL 百分号与明文互转 |
 | Hex 编解码 | 十六进制与文本互转 |
 | JWT 解码 | 解析 JWT header / payload |
 | HTML 编码 | HTML 实体编码与解码 |
@@ -157,10 +167,10 @@ scripts\tauri-build.bat
 
 | 工具 | 说明 |
 |------|------|
-| MD5 加密 | MD5 摘要 |
+| MD5 加密 | MD5 摘要（32/16 位大小写） |
 | SHA / HMAC | SHA 系列与 HMAC |
-| AES / DES 加密 | 对称加密（含常见模式） |
-| RSA 非对称 | RSA 加密 / 解密 |
+| AES / DES 加密 | AES / DES / RC4 对称加解密 |
+| RSA 非对称 | 公钥加密、私钥解密、生成密钥对 |
 | SM2 / SM3 / SM4 | 国密算法 |
 | Bcrypt | 密码哈希与校验 |
 
@@ -168,8 +178,8 @@ scripts\tauri-build.bat
 
 | 工具 | 说明 |
 |------|------|
-| HTML 格式化 | HTML 美化 |
-| XML 格式化 | XML 美化 |
+| HTML 格式化 | HTML 美化 / 压缩 |
+| XML 格式化 | XML 美化 / 压缩 |
 | SQL 格式化 | SQL 美化 |
 | JS 压缩 | JavaScript minify |
 
@@ -177,13 +187,13 @@ scripts\tauri-build.bat
 
 | 工具 | 说明 |
 |------|------|
-| 时间戳转换 | Unix 时间戳 ↔ 日期时间 |
+| 时间戳转换 | Unix 时间戳 ↔ 日期时间 / 当前时间 |
 | 进制转换 | 二 / 八 / 十 / 十六进制等 |
 | CSV 转 JSON | CSV 与 JSON 互转辅助 |
 | ASCII 转换 | ASCII 码与字符 |
 | 变量名转换 | camelCase / snake_case 等 |
 | 序列化转换 | JSON / YAML / XML 等 |
-| SQL 参数填充 | 占位符参数填充 |
+| SQL 参数填充 | `?` 占位符参数填充 |
 | 原码/反码/补码 | 二进制码制换算 |
 | 汉字转拼音 | 中文转拼音 |
 | 单位换算 | 长度、重量等单位 |
@@ -192,14 +202,18 @@ scripts\tauri-build.bat
 
 | 工具 | 说明 |
 |------|------|
-| Cookie 解析 | Cookie 字符串解析 |
-| Headers 解析 | HTTP 头解析 |
+| Cookie 解析 | Cookie 解析 / 生成 |
+| Headers 解析 | HTTP 头解析 / 生成 / 转 cURL |
+| User-Agent | 常见 UA 生成 / 解析 |
+| 表单 / Query 转换 | form-urlencoded、Query 与 JSON 互转 |
+| 乱码修复 | Latin-1 / GBK / UTF-8 常见乱码还原 |
+| HTML 提取 | 提取链接、图片、表单、Meta，支持 CSS 选择器 |
 | 正则测试 | 正则匹配与调试 |
 | JSON Path | JSONPath 查询 |
 | 代码反混淆 | 常见混淆代码辅助还原 |
 | HTML 渲染 | HTML 预览渲染 |
 | URL 解析 | URL 结构与 query 解析 |
-| HTTP / cURL 转代码 | cURL / HTTP 片段转多语言请求代码（含 Python 等） |
+| HTTP / cURL 转代码 | cURL / HTTP 片段转多语言请求代码 |
 
 ### 生成工具
 
@@ -208,17 +222,17 @@ scripts\tauri-build.bat
 | UUID 生成 | 生成 UUID |
 | 随机字符串 | 自定义字符集随机串 |
 | 二维码生成 | 文本生成二维码（需网络） |
-| Base64 转图片 | Data URL / Base64 预览 |
+| Base64 转图片 | Data URL / Base64 预览与下载 |
 | IP 网络计算 | CIDR / 子网计算 |
-| 颜色转换 | HEX / RGB 等互转 |
+| 颜色转换 | HEX / RGB / HSL 等互转 |
 
 ### 其他
 
 | 工具 | 说明 |
 |------|------|
-| 文本比对 | Diff 比对 |
+| 文本比对 | 用 `===分隔符===` 分隔两段文本做 diff |
 | Crontab 解析 | Cron 表达式说明 |
-| 文本处理 | 大小写、去重、排序等 |
+| 文本处理 | 大小写、去重、排序、统计等 |
 | 校验码 | CRC / BCC / LRC 等 |
 
 ---
@@ -227,29 +241,70 @@ scripts\tauri-build.bat
 
 ```text
 JJXtool/
-├── index.html              # 页面入口
-├── package.json            # npm 脚本与依赖
-├── vite.config.ts          # Vite（含 Tauri 开发适配）
+├── index.html                 # HTML 入口（顶栏、侧栏、舞台、历史抽屉）
+├── package.json               # npm 脚本与依赖
+├── package-lock.json
+├── tsconfig.json              # TypeScript 配置
+├── vite.config.ts             # Vite（含 Tauri 开发适配、路径别名 @）
+├── README.md
 ├── assets/
-│   └── jjxtool-icon.png    # 应用图标源图
+│   └── jjxtool-icon.png       # 桌面应用图标源图
+├── public/                    # 静态资源（原样拷贝到 dist）
+│   ├── favicon.ico
+│   ├── favicon-32.png
+│   └── logo.png
 ├── scripts/
-│   ├── tauri-build.bat     # Windows 下一键打包（带 MSVC 环境）
-│   └── smoke-tools.ts      # 工具冒烟脚本
+│   ├── tauri-build.bat        # Windows 下一键打包（自动加载 MSVC）
+│   └── smoke-tools.ts         # 全部工具冒烟测试（happy-dom）
+├── release/                   # 打包产物输出目录（本地生成，一般不入库）
+├── dist/                      # Web 生产构建输出（本地生成）
 ├── src/
-│   ├── main.ts             # 前端启动
-│   ├── app/                # 外壳、路由
-│   ├── catalog/            # 分类与工具目录
-│   ├── core/               # 历史、主题、剪贴板、注册表等
-│   ├── tools/              # 各工具实现（按 id 分子目录）
-│   └── ui/                 # 样式与 UI 辅助
-└── src-tauri/              # Tauri 桌面壳
-    ├── tauri.conf.json     # 窗口、打包、图标配置
-    ├── Cargo.toml          # Rust 依赖
-    ├── icons/              # 各平台图标资源
-    └── src/                # Rust 入口
+│   ├── main.ts                # 注册工具 + 创建外壳 + 揭开启动遮罩
+│   ├── vite-env.d.ts
+│   ├── app/
+│   │   ├── shell.ts           # 工作台外壳：导航、转换、历史、主题、快捷键
+│   │   └── router.ts          # hash 路由 #/tool/<id>
+│   ├── catalog/
+│   │   ├── categories.ts      # 分类定义
+│   │   ├── tools.ts           # 工具元数据目录（侧栏唯一事实来源）
+│   │   └── placeholders.ts    # 各工具 / 子模式的输入输出示例提示
+│   ├── core/
+│   │   ├── types.ts           # ToolModule / ToolContext 类型
+│   │   ├── registry.ts        # 工具注册表
+│   │   ├── history.ts         # 历史读写 / 增删 / 清空
+│   │   ├── theme.ts           # 主题偏好
+│   │   ├── clipboard.ts       # 复制与下载
+│   │   ├── stats.ts           # 字符 / 行数统计
+│   │   └── toast.ts           # 轻提示
+│   ├── ui/
+│   │   ├── tokens.css         # 设计变量（颜色、字体、间距）
+│   │   ├── layout.css         # 布局与页面结构样式
+│   │   ├── components.css     # 按钮、图标等组件样式
+│   │   └── options.ts         # 选项 UI：toggle / select / 示例同步
+│   ├── lib/                   # 类型补充等
+│   └── tools/                 # 各工具实现（一工具一目录）
+│       ├── index.ts           # 汇总导出 allTools
+│       ├── json/
+│       ├── base64/
+│       ├── cookie/
+│       ├── httpsnippet/
+│       └── ...                # 其余工具同理
+└── src-tauri/                 # Tauri 桌面壳
+    ├── tauri.conf.json        # 窗口、打包目标、CSP、图标
+    ├── Cargo.toml             # Rust 依赖
+    ├── build.rs
+    ├── icons/                 # 各尺寸图标
+    └── src/                   # Rust 入口
 ```
 
-新增工具时：在 `src/tools/<id>/` 实现逻辑，并在 `src/catalog/tools.ts` 注册元数据。
+### 新增工具步骤
+
+1. 在 `src/tools/<id>/index.ts` 实现 `ToolModule`（`renderOptions` / `convert`）
+2. 在 `src/tools/index.ts` 导入并加入 `allTools`
+3. 在 `src/catalog/tools.ts` 注册元数据（标题、分类、关键词）
+4. 在 `src/catalog/placeholders.ts` 补充示例（有子模式时按 mode 分别写）
+5. 若有子选项，用 `toggleGroup` / `selectControl` 的 `{ ctx, toolId }` 绑定，切换时自动换示例
+6. 跑 `npm run smoke` 确认不回归
 
 ---
 
@@ -262,6 +317,7 @@ JJXtool/
 | UI | 原生 DOM + CSS（无前端框架） |
 | 加密 / 工具库 | crypto-js、jsencrypt、sm-crypto、bcryptjs、js-yaml、pinyin-pro |
 | 桌面 | Tauri 2（Rust + WebView2） |
+| 冒烟测试 | happy-dom + vite-node |
 
 ---
 
@@ -272,6 +328,7 @@ JJXtool/
 | `npm run dev` | 启动 Web 开发服务器 |
 | `npm run build` | 构建 Web 静态资源到 `dist/` |
 | `npm run preview` | 预览生产构建 |
+| `npm run smoke` | 跑全部工具冒烟测试 |
 | `npm run tauri:dev` | 桌面开发模式（Vite + 原生窗口） |
 | `npm run tauri:build` | 构建桌面 exe 与安装包 |
 | `scripts\tauri-build.bat` | Windows 下带 MSVC 环境的打包脚本 |
@@ -299,7 +356,10 @@ npm run tauri:build
 A: 这是有意设计，避免上一个工具的数据污染下一个工具。需要保留结果时，可先复制，或从历史记录恢复。
 
 **Q: 哪些能力依赖网络？**  
-A: 目前主要是二维码生成。其余编解码 / 加解密 / 格式化等均可离线。
+A: 目前主要是二维码生成。其余编解码 / 加解密 / 格式化 / 爬虫辅助等均可离线。
+
+**Q: RSA 冒烟测试为什么是 WARN？**  
+A: RSA 加解密需要先粘贴 PEM 密钥（或先生成密钥对），空密钥时会提示输入，属于预期行为。
 
 ---
 

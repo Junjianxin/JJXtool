@@ -15,7 +15,7 @@ export default {
   title: 'SHA / HMAC',
   category: 'crypto',
   keywords: ['sha', 'hmac'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     algo = 'SHA-256'
     hmacKey = ''
     const sel = selectControl(el, [

@@ -40,7 +40,7 @@ export default {
   title: 'Gzip 编解码',
   category: 'codec',
   keywords: ['gzip', '压缩', 'decompress'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'encode'
     toggleGroup(
       el,
@@ -51,6 +51,7 @@ export default {
       (id) => {
         mode = id
       },
+      { ctx, toolId: 'gzip' },
     )
   },
   async convert(input) {

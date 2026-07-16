@@ -49,7 +49,7 @@ export default {
   title: '校验码',
   category: 'other',
   keywords: ['bcc', 'crc', 'lrc', '校验'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     algo = 'bcc'
     const sel = selectControl(el, [
       { value: 'bcc', label: 'BCC', selected: true },

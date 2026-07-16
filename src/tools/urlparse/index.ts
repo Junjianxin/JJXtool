@@ -6,7 +6,7 @@ export default {
   title: 'URL 解析',
   category: 'crawler',
   keywords: ['url', '解析', 'parse', 'query'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     hint(el, '支持完整 URL 或相对路径（自动补 https://）')
   },
   convert(input) {

@@ -9,7 +9,7 @@ export default {
   title: 'ASCII 转换',
   category: 'convert',
   keywords: ['ascii'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'toChar'
     format = 'dec'
     toggleGroup(
@@ -21,6 +21,7 @@ export default {
       (id) => {
         mode = id
       },
+      { ctx, toolId: 'ascii' },
     )
     const sel = selectControl(el, [
       { value: 'dec', label: '十进制', selected: true },

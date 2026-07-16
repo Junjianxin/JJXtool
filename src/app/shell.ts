@@ -1,10 +1,12 @@
 import { categories } from '@/catalog/categories'
 import { getToolMeta, toolCatalog } from '@/catalog/tools'
+import { getToolPlaceholders } from '@/catalog/placeholders'
 import { getTool } from '@/core/registry'
 import {
   addHistory,
   clearHistoryStorage,
   loadHistory,
+  removeHistory,
   type HistoryItem,
 } from '@/core/history'
 import { applyTheme, loadTheme, toggleTheme } from '@/core/theme'
@@ -21,7 +23,6 @@ export function createShell(): void {
     nav: document.getElementById('toolNav')!,
     title: document.getElementById('toolTitle')!,
     options: document.getElementById('toolOptions')!,
-    rail: document.getElementById('activityRail')!,
     input: document.getElementById('inputText') as HTMLTextAreaElement,
     output: document.getElementById('outputText') as HTMLTextAreaElement,
     extra: document.getElementById('extraOutput')!,
@@ -71,6 +72,10 @@ export function createShell(): void {
       els.output.value = value
       updateStats()
     },
+    setPlaceholders(input, output) {
+      els.input.placeholder = input
+      els.output.placeholder = output
+    },
   }
 
   function buildNav(): void {
@@ -101,17 +106,16 @@ export function createShell(): void {
     }
   }
 
-  function updateRail(categoryId: string): void {
-    const cat = categories.find((c) => c.id === categoryId)
-    const index = cat?.railIndex ?? 0
-    els.rail.style.transform = `translateX(${index * 18}px)`
-    els.rail.style.width = `${4.5 + (index % 3) * 0.35}rem`
-  }
-
   function resolveToolId(id: string): string {
     // 已合并进 httpsnippet 的旧工具 id
     if (id === 'curl2py') return 'httpsnippet'
     return id
+  }
+
+  function applyPlaceholders(toolId: string): void {
+    const ph = getToolPlaceholders(toolId)
+    els.input.placeholder = ph.input
+    els.output.placeholder = ph.output
   }
 
   function clearWorkspace(): void {
@@ -135,14 +139,14 @@ export function createShell(): void {
 
     currentToolId = meta.id
     els.title.textContent = tool.title
-    updateRail(tool.category)
 
     els.nav.querySelectorAll('.nav-item').forEach((n) => {
       n.classList.toggle('active', (n as HTMLElement).dataset.tool === currentToolId)
     })
 
     els.options.innerHTML = ''
-    tool.renderOptions(els.options)
+    applyPlaceholders(meta.id)
+    tool.renderOptions(els.options, ctx)
 
     if (restoring) {
       els.input.value = restoring.input
@@ -238,6 +242,8 @@ export function createShell(): void {
 
     for (const item of pageItems) {
       const li = document.createElement('li')
+      li.className = 'history-row'
+
       const btn = document.createElement('button')
       btn.type = 'button'
       btn.className = 'history-item'
@@ -259,7 +265,25 @@ export function createShell(): void {
         setHistoryOpen(false)
         showToast('已恢复历史记录')
       })
-      li.append(btn)
+
+      const del = document.createElement('button')
+      del.type = 'button'
+      del.className = 'history-delete'
+      del.title = '删除这条记录'
+      del.setAttribute('aria-label', '删除这条记录')
+      del.innerHTML =
+        '<svg class="history-delete-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6 2h4l.5 1H13v1.5H3V3h2.5L6 2zm1 4.5h1V12H7V6.5zm2.5 0h1V12h-1V6.5zM4.5 5h7l-.6 8.2A1.5 1.5 0 0 1 9.4 14.5H6.6a1.5 1.5 0 0 1-1.5-1.3L4.5 5z"/></svg>'
+      del.addEventListener('click', (e) => {
+        e.stopPropagation()
+        history = removeHistory(history, item.timestamp)
+        const filtered = filteredHistory()
+        const totalPages = Math.max(1, Math.ceil(filtered.length / HISTORY_PAGE_SIZE))
+        if (historyPage > totalPages) historyPage = totalPages
+        renderHistory()
+        showToast('已删除该记录')
+      })
+
+      li.append(btn, del)
       els.historyList.append(li)
     }
 

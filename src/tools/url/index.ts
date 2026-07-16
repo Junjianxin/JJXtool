@@ -8,7 +8,7 @@ export default {
   title: 'URL 编解码',
   category: 'codec',
   keywords: ['url', 'encode'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'encode'
     toggleGroup(
       el,
@@ -19,6 +19,7 @@ export default {
       (id) => {
         mode = id
       },
+      { ctx, toolId: 'url' },
     )
   },
   convert(input) {

@@ -29,6 +29,10 @@ import pinyinTool from './pinyin'
 import unitTool from './unit'
 import cookieTool from './cookie'
 import headersTool from './headers'
+import useragentTool from './useragent'
+import formdataTool from './formdata'
+import charsetTool from './charset'
+import htmlextractTool from './htmlextract'
 import regexTool from './regex'
 import jsonpathTool from './jsonpath'
 import deobfuscateTool from './deobfuscate'
@@ -79,6 +83,10 @@ export const allTools: ToolModule[] = [
   unitTool,
   cookieTool,
   headersTool,
+  useragentTool,
+  formdataTool,
+  charsetTool,
+  htmlextractTool,
   regexTool,
   jsonpathTool,
   deobfuscateTool,

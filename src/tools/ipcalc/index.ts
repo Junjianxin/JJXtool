@@ -61,7 +61,7 @@ export default {
   title: 'IP 网络计算',
   category: 'generate',
   keywords: ['ip', 'cidr', '子网', '网络'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     hint(el, '例如 192.168.1.10/24 或 192.168.1.10 255.255.255.0')
   },
   convert(input) {

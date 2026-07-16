@@ -8,7 +8,7 @@ export default {
   title: 'JSON 格式化',
   category: 'codec',
   keywords: ['json', '美化', '压缩'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'format'
     toggleGroup(
       el,
@@ -19,6 +19,7 @@ export default {
       (id) => {
         mode = id
       },
+      { ctx, toolId: 'json' },
     )
   },
   convert(input) {

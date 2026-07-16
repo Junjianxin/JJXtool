@@ -37,7 +37,7 @@ export default {
   title: 'Crontab 解析',
   category: 'other',
   keywords: ['cron'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     hint(el, '输入Cron表达式，如: */5 * * * *')
   },
   convert(input) {

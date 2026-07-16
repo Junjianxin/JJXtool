@@ -49,12 +49,11 @@ a {
 }
 
 .topbar {
-  display: grid;
-  grid-template-columns: auto auto minmax(12rem, 1fr) auto;
-  gap: 10px;
+  display: flex;
   align-items: center;
+  gap: 16px;
   height: var(--topbar-h);
-  padding: 0 var(--space-2);
+  padding: 0 18px 0 14px;
   border-bottom: 1px solid var(--line);
   background: color-mix(in oklab, var(--panel) 92%, transparent);
   backdrop-filter: blur(12px);
@@ -65,9 +64,12 @@ a {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   padding: 2px 0;
   min-width: 0;
+  flex-shrink: 0;
+  text-decoration: none;
+  color: inherit;
 }
 
 .brand-logo {
@@ -80,24 +82,36 @@ a {
 }
 
 .brand-text {
-  font-family: var(--font-sans);
-  font-size: 1.15rem;
+  font-family: var(--font-brand);
+  font-size: 1.2rem;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
+  line-height: 1;
   white-space: nowrap;
+  background: linear-gradient(
+    120deg,
+    var(--ink) 0%,
+    var(--ink) 55%,
+    color-mix(in oklab, var(--signal) 75%, var(--ink)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .search-field {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  max-width: 26rem;
-  width: 100%;
-  justify-self: center;
+  flex: 1;
+  max-width: 36rem;
+  min-width: 12rem;
+  margin-left: 8px;
+  margin-right: 12px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 5px 12px;
+  padding: 5px 14px;
   transition: border-color var(--ease), box-shadow var(--ease);
 }
 
@@ -129,8 +143,10 @@ a {
 
 .topbar-actions {
   display: flex;
-  gap: 6px;
+  gap: 10px;
   align-items: center;
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 @media (max-width: 720px) {
@@ -263,29 +279,35 @@ a {
 }
 
 .tool-chrome-head {
-  position: relative;
   margin-bottom: 10px;
-  padding-bottom: 8px;
 }
 
 .tool-chrome-head h1 {
+  display: inline-block;
+  position: relative;
   margin: 0;
+  padding-bottom: 10px;
   font-family: var(--font-sans);
   font-size: 1.15rem;
   font-weight: 650;
   letter-spacing: -0.02em;
 }
 
-.activity-rail {
+.tool-chrome-head h1::after {
+  content: '';
   position: absolute;
   left: 0;
   bottom: 0;
+  width: 100%;
   height: 3px;
-  width: 56px;
   border-radius: 999px;
-  background: var(--rail);
-  transition: transform var(--ease-slow), width var(--ease-slow);
-  transform: translateX(0);
+  background: linear-gradient(
+    90deg,
+    var(--signal) 0%,
+    var(--signal) 70%,
+    color-mix(in oklab, var(--signal) 35%, transparent) 100%
+  );
+  box-shadow: 0 1px 6px color-mix(in oklab, var(--signal) 35%, transparent);
 }
 
 .tool-options {
@@ -489,12 +511,43 @@ a {
   min-height: 0;
 }
 
+.history-row {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+
 .history-item em {
   display: block;
   margin-top: 4px;
   font-style: normal;
   font-size: 0.68rem;
   color: var(--muted);
+}
+
+.history-delete {
+  flex-shrink: 0;
+  width: 34px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: var(--radius);
+  cursor: pointer;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  transition: border-color var(--ease), background var(--ease), color var(--ease);
+}
+
+.history-delete:hover {
+  border-color: color-mix(in oklab, var(--warn) 45%, var(--line));
+  background: color-mix(in oklab, var(--warn) 12%, var(--paper));
+  color: var(--warn);
+}
+
+.history-delete-icon {
+  width: 14px;
+  height: 14px;
+  display: block;
 }
 
 .history-pager {
@@ -541,7 +594,8 @@ a {
 }
 
 .history-item {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   text-align: left;
   border: 1px solid var(--line);
   background: var(--paper);
@@ -608,14 +662,15 @@ a {
   }
 
   .topbar {
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-    gap: 6px;
-    padding: 0 8px;
+    gap: 10px;
+    padding: 0 10px;
   }
 
   .search-field {
     max-width: none;
-    justify-self: stretch;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
     padding: 4px 10px;
   }
 

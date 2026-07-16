@@ -61,7 +61,7 @@ export default {
   title: '单位换算',
   category: 'convert',
   keywords: ['单位', '换算', '长度', '重量', '存储'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     category = 'length'
     fromUnit = 'm'
     toUnit = 'km'

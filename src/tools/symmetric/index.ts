@@ -1,6 +1,6 @@
 import CryptoJS from 'crypto-js'
 import type { ToolModule } from '@/core/types'
-import { selectControl, textInput } from '@/ui/options'
+import { selectControl, textInput, syncPlaceholders } from '@/ui/options'
 
 let type = 'AES'
 let modeStr = 'encrypt'
@@ -13,7 +13,7 @@ export default {
   title: 'AES / DES 加密',
   category: 'crypto',
   keywords: ['aes', 'des', 'rc4'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     type = 'AES'
     modeStr = 'encrypt'
     modeAlgo = 'CBC'
@@ -29,6 +29,7 @@ export default {
       { value: 'encrypt', label: '加密', selected: true },
       { value: 'decrypt', label: '解密' },
     ])
+    syncPlaceholders(ctx, 'symmetric', 'encrypt')
     const algoSel = selectControl(el, [
       { value: 'CBC', label: 'CBC', selected: true },
       { value: 'ECB', label: 'ECB' },
@@ -48,6 +49,7 @@ export default {
     })
     modeSel.addEventListener('change', () => {
       modeStr = modeSel.value
+      syncPlaceholders(ctx, 'symmetric', modeStr)
     })
     algoSel.addEventListener('change', () => {
       modeAlgo = algoSel.value

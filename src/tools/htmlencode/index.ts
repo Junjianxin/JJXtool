@@ -8,7 +8,7 @@ export default {
   title: 'HTML 编码',
   category: 'codec',
   keywords: ['html', 'entity'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'encode'
     toggleGroup(
       el,
@@ -19,6 +19,7 @@ export default {
       (id) => {
         mode = id
       },
+      { ctx, toolId: 'htmlencode' },
     )
   },
   convert(input) {

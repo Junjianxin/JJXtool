@@ -47,7 +47,7 @@ export default {
   title: 'SQL 格式化',
   category: 'format',
   keywords: ['sql'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     dialect = 'standard'
     const sel = selectControl(el, [
       { value: 'standard', label: '标准 SQL', selected: true },

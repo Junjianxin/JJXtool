@@ -8,7 +8,7 @@ export default {
   title: '代码反混淆',
   category: 'crawler',
   keywords: ['反混淆', 'obfuscate'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'reverse'
     const sel = selectControl(el, [
       { value: 'reverse', label: '字符串反转', selected: true },
@@ -18,7 +18,9 @@ export default {
       { value: 'eval', label: 'eval提取' },
       { value: 'aaencode', label: 'AAEncode解码' },
       { value: 'jjencode', label: 'JJEncode解码' },
-    ])
+    ],
+      { ctx, toolId: 'deobfuscate' },
+    )
     sel.addEventListener('change', () => {
       mode = sel.value
     })

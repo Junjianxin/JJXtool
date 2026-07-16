@@ -11,7 +11,7 @@ export default {
   category: 'generate',
   keywords: ['uuid'],
   allowEmpty: true,
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     version = 'v4'
     count = 1
     uppercase = false

@@ -40,6 +40,12 @@ export function addHistory(
   return next
 }
 
+export function removeHistory(items: HistoryItem[], timestamp: number): HistoryItem[] {
+  const next = items.filter((h) => h.timestamp !== timestamp)
+  saveHistory(next)
+  return next
+}
+
 export function clearHistoryStorage(): void {
   localStorage.removeItem(KEY)
   localStorage.removeItem(LEGACY_KEY)

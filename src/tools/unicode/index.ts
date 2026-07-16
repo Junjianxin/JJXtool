@@ -8,13 +8,15 @@ export default {
   title: 'Unicode 转义',
   category: 'codec',
   keywords: ['unicode', '\\u'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'toNative'
     const sel = selectControl(el, [
       { value: 'toNative', label: '转义 -> 中文 (\\u...)', selected: true },
       { value: 'toUnicode', label: '中文 -> 转义 (\\u...)' },
       { value: 'decodeURI', label: 'URL解码 (%E4...)' },
-    ])
+    ],
+      { ctx, toolId: 'unicode' },
+    )
     sel.addEventListener('change', () => {
       mode = sel.value
     })

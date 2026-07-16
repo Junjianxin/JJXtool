@@ -1,6 +1,6 @@
 import { sm2, sm3, sm4 } from 'sm-crypto'
 import type { ToolModule } from '@/core/types'
-import { selectControl, textInput } from '@/ui/options'
+import { selectControl, textInput, syncPlaceholders } from '@/ui/options'
 
 let smType = 'SM3'
 let smMode = 'encrypt'
@@ -22,7 +22,7 @@ export default {
   title: 'SM2 / SM3 / SM4',
   category: 'crypto',
   keywords: ['国密', 'sm2', 'sm3', 'sm4'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     smType = 'SM3'
     smMode = 'encrypt'
     keyStr = ''
@@ -69,11 +69,13 @@ export default {
         ivInput.style.display = ''
       }
       smMode = modeSel.value
+      syncPlaceholders(ctx, 'sm', smMode === 'encrypt' && smType === 'SM3' ? 'encrypt' : smMode)
     }
 
     typeSel.addEventListener('change', syncModeOptions)
     modeSel.addEventListener('change', () => {
       smMode = modeSel.value
+      syncPlaceholders(ctx, 'sm', smMode)
     })
     keyInput.addEventListener('input', () => {
       keyStr = keyInput.value.trim()
@@ -81,6 +83,7 @@ export default {
     ivInput.addEventListener('input', () => {
       ivStr = ivInput.value.trim()
     })
+    syncPlaceholders(ctx, 'sm', 'encrypt')
   },
   convert(input) {
     try {

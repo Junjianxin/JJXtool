@@ -54,7 +54,7 @@ export default {
   title: 'JSON Path',
   category: 'crawler',
   keywords: ['jsonpath'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     pathInputEl = textInput(el, {
       placeholder: '输入JSONPath表达式，如: $.data[0].name',
     })

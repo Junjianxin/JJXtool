@@ -12,7 +12,7 @@ export default {
   category: 'crypto',
   keywords: ['bcrypt', 'hash', '密码'],
   allowEmpty: false,
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'hash'
     cost = 10
     hashValue = ''
@@ -31,6 +31,7 @@ export default {
         costInput.style.display = id === 'hash' ? '' : 'none'
         hashInput.style.display = id === 'verify' ? '' : 'none'
       },
+      { ctx, toolId: 'bcrypt' },
     )
 
     costInput = numberInput(el, {

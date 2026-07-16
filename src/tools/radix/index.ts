@@ -10,7 +10,7 @@ export default {
   title: '进制转换',
   category: 'convert',
   keywords: ['进制', 'binary'],
-  renderOptions(container) {
+  renderOptions(container, ctx) {
     fromRadix = 10
     toRadix = 16
     showAll = false

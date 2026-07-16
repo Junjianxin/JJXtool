@@ -9,7 +9,7 @@ export default {
   title: 'Hex 编解码',
   category: 'codec',
   keywords: ['hex', '十六进制'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'encode'
     format = 'plain'
     toggleGroup(
@@ -21,6 +21,7 @@ export default {
       (id) => {
         mode = id
       },
+      { ctx, toolId: 'hex' },
     )
     const sel = selectControl(el, [
       { value: 'plain', label: '无分隔', selected: true },

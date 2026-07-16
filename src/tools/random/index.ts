@@ -13,7 +13,7 @@ export default {
   category: 'generate',
   keywords: ['random'],
   allowEmpty: true,
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     length = 16
     useLower = true
     useUpper = true

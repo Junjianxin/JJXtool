@@ -8,7 +8,7 @@ export default {
   title: '二维码生成',
   category: 'generate',
   keywords: ['qrcode', '二维码'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     size = '200'
     const sel = selectControl(el, [
       { value: '128', label: '128 x 128' },

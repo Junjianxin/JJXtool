@@ -8,7 +8,7 @@ export default {
   title: 'Base64 编解码',
   category: 'codec',
   keywords: ['base64'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     mode = 'encode'
     toggleGroup(
       el,
@@ -19,6 +19,7 @@ export default {
       (id) => {
         mode = id
       },
+      { ctx, toolId: 'base64' },
     )
   },
   convert(input) {

@@ -11,7 +11,7 @@ export default {
   title: '正则测试',
   category: 'crawler',
   keywords: ['regex', '正则'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     patternInputEl = textInput(el, { placeholder: '输入正则表达式...' })
     patternInputEl.style.flex = '1'
     patternInputEl.style.minWidth = '200px'

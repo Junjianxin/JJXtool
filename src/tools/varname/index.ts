@@ -16,7 +16,7 @@ export default {
   title: '变量名转换',
   category: 'convert',
   keywords: ['camel', 'snake'],
-  renderOptions(container) {
+  renderOptions(container, ctx) {
     fromStyle = 'auto'
     toStyle = 'snake'
     const fromSel = selectControl(container, [

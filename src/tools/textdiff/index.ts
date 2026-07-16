@@ -6,7 +6,7 @@ export default {
   title: '文本比对',
   category: 'other',
   keywords: ['diff', '比对'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     hint(el, '在输入框中用 ===分隔符=== 分隔两段文本')
   },
   convert(input) {

@@ -10,7 +10,7 @@ export default {
   title: '汉字转拼音',
   category: 'convert',
   keywords: ['拼音', 'pinyin', '汉字'],
-  renderOptions(el) {
+  renderOptions(el, ctx) {
     toneType = 'symbol'
     resultType = 'string'
     const toneSel = selectControl(el, [

@@ -1,5 +1,8 @@
 /** 选项 UI 小工具 */
 
+import type { ToolContext } from '@/core/types'
+import { getToolPlaceholders } from '@/catalog/placeholders'
+
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   props: Record<string, string | boolean | number | undefined> = {},
@@ -19,13 +22,25 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node
 }
 
+/** 切换子模式时同步输入/输出示例 */
+export function syncPlaceholders(ctx: ToolContext, toolId: string, mode?: string): void {
+  const ph = getToolPlaceholders(toolId, mode)
+  ctx.setPlaceholders(ph.input, ph.output)
+}
+
 export function toggleGroup(
   container: HTMLElement,
   items: { id: string; label: string; active?: boolean }[],
   onChange: (id: string) => void,
+  placeholder?: { ctx: ToolContext; toolId: string },
 ): { get: () => string; set: (id: string) => void } {
   let active = items.find((i) => i.active)?.id ?? items[0]?.id ?? ''
   const buttons = new Map<string, HTMLButtonElement>()
+
+  const emit = (id: string) => {
+    onChange(id)
+    if (placeholder) syncPlaceholders(placeholder.ctx, placeholder.toolId, id)
+  }
 
   for (const item of items) {
     const btn = el('button', {
@@ -36,11 +51,13 @@ export function toggleGroup(
     btn.addEventListener('click', () => {
       active = item.id
       for (const [id, b] of buttons) b.classList.toggle('active', id === active)
-      onChange(active)
+      emit(active)
     })
     buttons.set(item.id, btn)
     container.append(btn)
   }
+
+  if (placeholder) syncPlaceholders(placeholder.ctx, placeholder.toolId, active)
 
   return {
     get: () => active,
@@ -54,8 +71,22 @@ export function toggleGroup(
 export function selectControl(
   container: HTMLElement,
   options: { value: string; label: string; selected?: boolean }[],
-  attrs: Record<string, string> = {},
+  attrsOrPlaceholder: Record<string, string> | { ctx: ToolContext; toolId: string } = {},
+  placeholder?: { ctx: ToolContext; toolId: string },
 ): HTMLSelectElement {
+  let attrs: Record<string, string> = {}
+  let ph = placeholder
+  if (
+    attrsOrPlaceholder &&
+    typeof attrsOrPlaceholder === 'object' &&
+    'ctx' in attrsOrPlaceholder &&
+    'toolId' in attrsOrPlaceholder
+  ) {
+    ph = attrsOrPlaceholder as { ctx: ToolContext; toolId: string }
+  } else {
+    attrs = attrsOrPlaceholder as Record<string, string>
+  }
+
   const sel = el('select', attrs)
   for (const opt of options) {
     const o = el('option', { value: opt.value, text: opt.label })
@@ -63,6 +94,14 @@ export function selectControl(
     sel.append(o)
   }
   container.append(sel)
+
+  if (ph) {
+    syncPlaceholders(ph.ctx, ph.toolId, sel.value)
+    sel.addEventListener('change', () => {
+      syncPlaceholders(ph!.ctx, ph!.toolId, sel.value)
+    })
+  }
+
   return sel
 }
 
