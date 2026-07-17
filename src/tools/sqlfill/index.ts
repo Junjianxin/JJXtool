@@ -1,4 +1,5 @@
 import type { ToolModule } from '@/core/types'
+import { parseFlexibleJson } from '@/core/flexibleJson'
 import { hint } from '@/ui/options'
 
 function formatSqlValue(v: unknown): string {
@@ -15,13 +16,15 @@ function parseParams(raw: string): unknown[] {
   const trimmed = raw.trim()
   if (!trimmed) return []
   if (trimmed.startsWith('[')) {
-    const arr = JSON.parse(trimmed)
-    if (!Array.isArray(arr)) throw new Error('参数 JSON 必须是数组')
+    const arr = parseFlexibleJson(trimmed)
+    if (!Array.isArray(arr)) throw new Error('参数必须是 JSON / Python 数组')
     return arr
   }
   return trimmed.split(',').map((s) => {
     const t = s.trim()
-    if (t === '' || t.toLowerCase() === 'null') return null
+    if (t === '' || t.toLowerCase() === 'null' || t === 'None') return null
+    if (t === 'True') return true
+    if (t === 'False') return false
     if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t)
     if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) {
       return t.slice(1, -1)
@@ -36,7 +39,7 @@ export default {
   category: 'convert',
   keywords: ['sql', '参数', 'placeholder', '?'],
   renderOptions(el, ctx) {
-    hint(el, 'SQL 含 ?，空行后写 ---，再写 JSON 数组或逗号分隔参数')
+    hint(el, 'SQL 含 ?，用 --- 分隔后写 JSON/Python 数组或逗号分隔参数')
   },
   convert(input) {
     try {

@@ -1,5 +1,18 @@
 import type { ToolModule } from '@/core/types'
+import { parseFlexibleJson, tryParseFlexibleJson } from '@/core/flexibleJson'
 import { toggleGroup } from '@/ui/options'
+
+function asHeaderRecord(input: string): Record<string, string> {
+  const parsed = parseFlexibleJson(input)
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('请输入 JSON / Python 字典对象')
+  }
+  const out: Record<string, string> = {}
+  for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+    out[k] = v == null ? '' : String(v)
+  }
+  return out
+}
 
 let mode = 'parse'
 
@@ -39,16 +52,20 @@ export default {
       }
 
       if (mode === 'build') {
-        const obj = JSON.parse(input) as Record<string, string>
+        const obj = asHeaderRecord(input)
         return Object.entries(obj)
           .map(([key, value]) => `${key}: ${value}`)
           .join('\n')
       }
 
       let headers: Record<string, string>
-      try {
-        headers = JSON.parse(input) as Record<string, string>
-      } catch {
+      const asJson = tryParseFlexibleJson(input)
+      if (asJson && typeof asJson === 'object' && !Array.isArray(asJson)) {
+        headers = {}
+        for (const [k, v] of Object.entries(asJson as Record<string, unknown>)) {
+          headers[k] = v == null ? '' : String(v)
+        }
+      } else {
         headers = {}
         for (const line of input.split('\n')) {
           const colonIndex = line.indexOf(':')

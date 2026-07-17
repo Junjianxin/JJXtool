@@ -1,4 +1,5 @@
 import type { ToolModule } from '@/core/types'
+import { parseFlexibleJson } from '@/core/flexibleJson'
 import { toggleGroup, hint } from '@/ui/options'
 
 let mode = 'form2json'
@@ -74,7 +75,7 @@ export default {
       },
       { ctx, toolId: 'formdata' },
     )
-    hint(el, '支持 a=1&b=2 或多行 key=value')
+    hint(el, '支持 a=1&b=2；JSON→表单也接受 Python 字典')
   },
   convert(input) {
     try {
@@ -82,9 +83,9 @@ export default {
         return JSON.stringify(parseFormLike(input), null, 2)
       }
 
-      const obj = JSON.parse(input.trim()) as Record<string, unknown>
+      const obj = parseFlexibleJson(input.trim()) as Record<string, unknown>
       if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
-        throw new Error('请输入 JSON 对象')
+        throw new Error('请输入 JSON / Python 字典对象')
       }
       const encoded = toForm(obj)
       return mode === 'json2query' ? (encoded ? `?${encoded}` : '?') : encoded

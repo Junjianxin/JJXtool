@@ -1,3 +1,5 @@
+import { parseFlexibleJson, tryParseFlexibleJson } from '@/core/flexibleJson'
+
 export interface CurlParsed {
   method: string
   url: string
@@ -156,13 +158,8 @@ export function parseCurlCommand(curlStr: string): CurlParsed {
                 result.dataDict = dataDict;
                 result.isJson = false;
             } else {
-                // 尝试解析为JSON
-                try {
-                    JSON.parse(result.data);
-                    result.isJson = true;
-                } catch (e) {
-                    result.isJson = false;
-                }
+                // 尝试解析为 JSON / Python 字典
+                result.isJson = tryParseFlexibleJson(result.data) !== undefined
             }
             
             if (result.method === 'GET') {
@@ -230,7 +227,7 @@ export function generateRequestsCode(curl: CurlParsed): string {
         } else if (curl.isJson) {
             // 数据本身是JSON对象
             try {
-                const jsonObj = JSON.parse(curl.data);
+                const jsonObj = parseFlexibleJson(curl.data!) as Record<string, unknown>;
                 // 如果Content-Type是application/json，使用json参数
                 if (isJsonContentType) {
                     code += `json_data = {\n`;
@@ -374,7 +371,7 @@ export function generateHttpxCode(curl: CurlParsed): string {
             code += `}\n\n`;
         } else if (curl.isJson) {
             try {
-                const jsonObj = JSON.parse(curl.data);
+                const jsonObj = parseFlexibleJson(curl.data!) as Record<string, unknown>;
                 if (isJsonContentType) {
                     code += `json_data = {\n`;
                 } else {
@@ -496,7 +493,7 @@ export function generateAiohttpCode(curl: CurlParsed): string {
             code += `    }\n\n`;
         } else if (curl.isJson) {
             try {
-                const jsonObj = JSON.parse(curl.data);
+                const jsonObj = parseFlexibleJson(curl.data!) as Record<string, unknown>;
                 if (isJsonContentType) {
                     code += `    json_data = {\n`;
                 } else {

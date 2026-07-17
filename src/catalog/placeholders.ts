@@ -16,12 +16,16 @@ export type ToolPlaceholderConfig = ToolPlaceholders | Record<string, ToolPlaceh
 export const toolPlaceholders: Record<string, ToolPlaceholderConfig> = {
   json: {
     format: {
-      input: '示例：{"name":"JJX","list":[1,2,3]}',
-      output: '示例输出：\n{\n  "name": "JJX",\n  "list": [1, 2, 3]\n}',
+      input: '示例：{\'name\': \'JJX\', \'ok\': True, \'x\': None}  或  {"name":"JJX"}',
+      output: '示例输出：\n{\n  "name": "JJX",\n  "ok": true,\n  "x": null\n}',
     },
     compress: {
-      input: '示例：\n{\n  "name": "JJX",\n  "list": [1, 2, 3]\n}',
+      input: '示例：{\'name\': \'JJX\', \'list\': [1, 2, 3]}',
       output: '示例输出：{"name":"JJX","list":[1,2,3]}',
+    },
+    toPython: {
+      input: '示例：{"name":"JJX","ok":true,"x":null}',
+      output: "示例输出：{\n  'name': 'JJX',\n  'ok': True,\n  'x': None\n}",
     },
   },
   base64: {
@@ -232,12 +236,12 @@ export const toolPlaceholders: Record<string, ToolPlaceholderConfig> = {
     output: '示例输出：转换后的变量名',
   },
   serialize: {
-    input: '示例：{"a":1,"b":[true,"x"]}（在上方选择源/目标格式）',
+    input: '示例：{\'a\': 1, \'b\': [True, \'x\']}  或  {"a":1}（上方选源/目标格式）',
     output: '示例输出：转换后的 JSON / YAML / XML',
   },
   sqlfill: {
-    input: '示例：SELECT * FROM t WHERE id=? AND name=?\n---\n1\n\'alice\'',
-    output: '示例输出：SELECT * FROM t WHERE id=1 AND name=\'alice\'',
+    input: "示例：SELECT * FROM t WHERE id=? AND ok=?\n---\n[1, True]\n（也可用逗号分隔）",
+    output: '示例输出：SELECT * FROM t WHERE id=1 AND ok=TRUE',
   },
   binarycode: {
     fromInt: {
@@ -264,7 +268,7 @@ export const toolPlaceholders: Record<string, ToolPlaceholderConfig> = {
       output: '示例输出：{\n  "session": "abc123",\n  "uid": "42"\n}',
     },
     build: {
-      input: '示例：{\n  "session": "abc123",\n  "uid": "42"\n}',
+      input: "示例：{'session': 'abc123', 'uid': '42'}  或 JSON 对象",
       output: '示例输出：session=abc123; uid=42',
     },
   },
@@ -274,7 +278,7 @@ export const toolPlaceholders: Record<string, ToolPlaceholderConfig> = {
       output: '示例输出：{\n  "Content-Type": "application/json",\n  ...\n}',
     },
     build: {
-      input: '示例：{\n  "Content-Type": "application/json",\n  "Authorization": "Bearer xxx"\n}',
+      input: "示例：{'Content-Type': 'application/json', 'Authorization': 'Bearer xxx'}",
       output: '示例输出：Content-Type: application/json\nAuthorization: Bearer xxx',
     },
     curl: {
@@ -334,7 +338,7 @@ export const toolPlaceholders: Record<string, ToolPlaceholderConfig> = {
       output: '示例输出：{\n  "name": "alice",\n  "age": "20",\n  "tag": ["a", "b"]\n}',
     },
     json2form: {
-      input: '示例：{\n  "name": "alice",\n  "age": 20\n}',
+      input: "示例：{'name': 'alice', 'age': 20}  或 JSON 对象",
       output: '示例输出：name=alice&age=20',
     },
     query2json: {
@@ -342,7 +346,7 @@ export const toolPlaceholders: Record<string, ToolPlaceholderConfig> = {
       output: '示例输出：{\n  "name": "alice",\n  "age": "20"\n}',
     },
     json2query: {
-      input: '示例：{\n  "name": "alice",\n  "age": 20\n}',
+      input: "示例：{'name': 'alice', 'age': 20}",
       output: '示例输出：?name=alice&age=20',
     },
   },
@@ -403,7 +407,7 @@ export const toolPlaceholders: Record<string, ToolPlaceholderConfig> = {
     output: '示例输出：匹配到的结果列表',
   },
   jsonpath: {
-    input: '示例：{"data":[{"name":"a"},{"name":"b"}]}（表达式在上方填写）',
+    input: "示例：{'data': [{'name': 'a'}, {'name': 'b'}]}（表达式在上方填写）",
     output: '示例输出：["a","b"]',
   },
   deobfuscate: {

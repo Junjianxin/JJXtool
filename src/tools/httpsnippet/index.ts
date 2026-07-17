@@ -1,4 +1,5 @@
 import type { ToolModule } from '@/core/types'
+import { tryParseFlexibleJson } from '@/core/flexibleJson'
 import { selectControl } from '@/ui/options'
 import {
   generateAiohttpCode,
@@ -43,7 +44,9 @@ function parseRawHttp(input: string): CurlParsed {
     headers,
     data: body,
     cookies: {},
-    isJson: contentType.includes('json') || (!!body && body.startsWith('{')),
+    isJson:
+      contentType.includes('json') ||
+      (!!body && tryParseFlexibleJson(body) !== undefined && (body.startsWith('{') || body.startsWith('['))),
   }
 }
 

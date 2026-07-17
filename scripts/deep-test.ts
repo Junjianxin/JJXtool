@@ -147,6 +147,81 @@ const deepCases: {
     },
   },
   {
+    id: 'json',
+    name: 'json/python-dict',
+    input: "{'orderType': 1, 'priceDifference': None, 'hasUploadBom': False, 'ok': True, 'name': '尺码'}",
+    assert: (o) => {
+      const obj = JSON.parse(o)
+      if (obj.orderType !== 1 || obj.priceDifference !== null || obj.hasUploadBom !== false || obj.ok !== true || obj.name !== '尺码') {
+        throw new Error(o)
+      }
+    },
+  },
+  {
+    id: 'json',
+    name: 'json/to-python',
+    input: '{"name":"JJX","ok":true,"x":null}',
+    setup: (b) => clickOption(b, '转 Python'),
+    assert: (o) => {
+      if (!o.includes("'name': 'JJX'") || !o.includes('True') || !o.includes('None')) throw new Error(o)
+    },
+  },
+  {
+    id: 'cookie',
+    name: 'cookie/build-python',
+    input: "{'a': '1', 'b': None}",
+    setup: (b) => clickOption(b, '生成Cookie'),
+    assert: (o) => {
+      if (!o.includes('a=1') || !o.includes('b=')) throw new Error(o)
+    },
+  },
+  {
+    id: 'headers',
+    name: 'headers/build-python',
+    input: "{'A': '1', 'B': 'x'}",
+    setup: (b) => clickOption(b, '生成Headers'),
+    assert: (o) => {
+      if (!o.includes('A: 1') || !o.includes('B: x')) throw new Error(o)
+    },
+  },
+  {
+    id: 'formdata',
+    name: 'formdata/python2form',
+    input: "{'name': 'alice', 'age': 20}",
+    setup: (b) => clickOption(b, 'JSON → 表单'),
+    assert: (o) => {
+      if (!o.includes('name=alice') || !o.includes('age=20')) throw new Error(o)
+    },
+  },
+  {
+    id: 'jsonpath',
+    name: 'jsonpath/python',
+    input: "{'data': [{'name': 'a'}, {'name': 'b'}]}",
+    setup: (b) => fillTextInputs(b, ['$.data[0].name']),
+    assert: (o) => {
+      if (o !== 'a') throw new Error(o)
+    },
+  },
+  {
+    id: 'serialize',
+    name: 'serialize/python-json',
+    input: "{'a': 1, 'ok': True, 'x': None}",
+    assert: (o) => {
+      if (!o.includes('a:') && !o.includes('"a"') && !o.includes('a: 1')) {
+        // yaml output default
+        if (!/a:\s*1/.test(o) && !/"a":\s*1/.test(o)) throw new Error(o)
+      }
+    },
+  },
+  {
+    id: 'sqlfill',
+    name: 'sqlfill/python-list',
+    input: "SELECT * FROM t WHERE id=? AND ok=?\n---\n[1, True]",
+    assert: (o) => {
+      if (!o.includes('id=1') || !/ok=TRUE/i.test(o)) throw new Error(o)
+    },
+  },
+  {
     id: 'base64',
     name: 'base64/encode',
     input: 'hello',

@@ -18,6 +18,7 @@
 - **示例提示**：每个工具（含子模式）都有输入 / 输出示例 placeholder，切换「格式化 / 压缩」等选项时示例会跟着变
 - **JS 格式化**：基于 Prettier 美化、Terser 压缩，可调缩进 / 引号 / 分号（按需加载）
 - **Crontab 双向**：表达式 ↔ 中文说明，支持 5/6/7 段（含 Quartz），并计算真实下次执行时间
+- **Python 字典兼容**：JSON 相关工具统一识别 `print(dict)` 风格（单引号 / `None` / `True` / `False`）
 - **双端可用**：同一套前端可跑在浏览器，也可打包成 Windows 安装包 / exe
 - **轻量技术栈**：Vite + 原生 TypeScript，无 Vue / React 运行时负担
 
@@ -101,15 +102,15 @@ scripts\tauri-build.bat
 | 类型 | 路径示例 |
 |------|----------|
 | 可执行文件 | `release/JJXtool.exe` |
-| NSIS 安装包 | `release/JJXtool_1.6.0_x64-setup.exe` |
-| MSI 安装包 | `release/JJXtool_1.6.0_x64_en-US.msi` |
+| NSIS 安装包 | `release/JJXtool_1.7.0_x64-setup.exe` |
+| MSI 安装包 | `release/JJXtool_1.7.0_x64_en-US.msi` |
 
 说明：
 
 - 首次打包会下载并编译大量 Rust 依赖，耗时较长；之后增量构建会快很多
 - 双击安装包安装，或直接运行 `JJXtool.exe` 即可使用
 - 应用图标来自 `src-tauri/icons/`；源图可放在 `assets/jjxtool-icon.png`，用 `npx tauri icon <图片>` 重新生成各尺寸
-- 安装包文件名中的版本号以 `src-tauri/tauri.conf.json` / `package.json` 的 `version` 为准（当前为 **1.6.0**）
+- 安装包文件名中的版本号以 `src-tauri/tauri.conf.json` / `package.json` 的 `version` 为准（当前为 **1.7.0**）
 
 ---
 
@@ -186,7 +187,7 @@ scripts\tauri-build.bat
 
 | 工具 | 说明 |
 |------|------|
-| JSON 格式化 | JSON 美化 / 压缩 |
+| JSON 格式化 | JSON 美化 / 压缩；兼容 Python 字典（单引号 / None / True / False），可转回 Python |
 | HTML 格式化 | HTML 美化 / 压缩 |
 | XML 格式化 | XML 美化 / 压缩 |
 | SQL 格式化 | SQL 美化 |
@@ -201,8 +202,8 @@ scripts\tauri-build.bat
 | CSV 转 JSON | CSV 与 JSON 互转辅助 |
 | ASCII 转换 | ASCII 码与字符 |
 | 变量名转换 | camelCase / snake_case 等 |
-| 序列化转换 | JSON / YAML / XML 等 |
-| SQL 参数填充 | `?` 占位符参数填充 |
+| 序列化转换 | JSON / YAML / XML 等（JSON 源支持 Python 字典） |
+| SQL 参数填充 | `?` 占位符参数填充（参数支持 Python 列表） |
 | 原码/反码/补码 | 二进制码制换算 |
 | 汉字转拼音 | 中文转拼音 |
 | 单位换算 | 长度、重量等单位 |
@@ -211,14 +212,14 @@ scripts\tauri-build.bat
 
 | 工具 | 说明 |
 |------|------|
-| Cookie 解析 | Cookie 解析 / 生成 |
-| Headers 解析 | HTTP 头解析 / 生成 / 转 cURL |
+| Cookie 解析 | Cookie 解析 / 生成（生成侧支持 Python 字典） |
+| Headers 解析 | HTTP 头解析 / 生成 / 转 cURL（JSON 侧支持 Python 字典） |
 | User-Agent | 常见 UA 生成 / 解析 |
-| 表单 / Query 转换 | form-urlencoded、Query 与 JSON 互转 |
+| 表单 / Query 转换 | form-urlencoded、Query 与 JSON 互转（JSON 侧支持 Python 字典） |
 | 乱码修复 | Latin-1 / GBK / UTF-8 常见乱码还原 |
 | HTML 提取 | 提取链接、图片、表单、Meta，支持 CSS 选择器 |
 | 正则测试 | 正则匹配与调试 |
-| JSON Path | JSONPath 查询 |
+| JSON Path | JSONPath 查询（输入支持 Python 字典） |
 | 代码反混淆 | 常见混淆代码辅助还原 |
 | HTML 渲染 | HTML 预览渲染 |
 | URL 解析 | URL 结构与 query 解析 |
@@ -280,6 +281,7 @@ JJXtool/
 │   │   └── placeholders.ts    # 各工具 / 子模式的输入输出示例提示
 │   ├── core/
 │   │   ├── types.ts           # ToolModule / ToolContext 类型
+│   │   ├── flexibleJson.ts    # JSON / Python 字典统一解析与互转
 │   │   ├── registry.ts        # 工具注册表
 │   │   ├── history.ts         # 历史读写 / 增删 / 清空
 │   │   ├── theme.ts           # 主题偏好
@@ -376,6 +378,13 @@ A: RSA 加解密需要先粘贴 PEM 密钥（或先生成密钥对），空密�
 ---
 
 ## 更新记录
+
+### v1.7.0
+
+- **Python 字典兼容**：统一解析 `print(dict)` 风格（单引号 / `None` / `True` / `False`）
+- **JSON 格式化**：新增「转 Python」；格式化 / 压缩可直接粘贴 Python 字典
+- **同步接入**：Cookie / Headers / 表单·Query / JSON Path / 序列化 / SQL 参数填充 / HTTP·cURL 转代码
+- 公共模块：`src/core/flexibleJson.ts`；深度测试覆盖 Python 输入场景
 
 ### v1.6.0
 

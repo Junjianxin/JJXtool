@@ -1,4 +1,5 @@
 import type { ToolModule } from '@/core/types'
+import { parseFlexibleJson } from '@/core/flexibleJson'
 import { toggleGroup } from '@/ui/options'
 
 let mode = 'parse'
@@ -55,9 +56,15 @@ export default {
         }
         return JSON.stringify(cookies, null, 2)
       }
-      const obj = JSON.parse(input) as Record<string, string>
-      return Object.entries(obj)
-        .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+      const parsed = parseFlexibleJson(input)
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('请输入 JSON / Python 字典对象')
+      }
+      return Object.entries(parsed as Record<string, unknown>)
+        .map(([key, value]) => {
+          const raw = value == null ? '' : String(value)
+          return `${key}=${encodeURIComponent(raw)}`
+        })
         .join('; ')
     } catch (e) {
       throw new Error('Cookie处理失败: ' + (e as Error).message)

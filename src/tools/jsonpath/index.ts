@@ -1,4 +1,5 @@
 import type { ToolModule } from '@/core/types'
+import { parseFlexibleJson } from '@/core/flexibleJson'
 import { textInput } from '@/ui/options'
 
 let pathInputEl: HTMLInputElement | null = null
@@ -65,7 +66,7 @@ export default {
     const pathExpr = pathInputEl?.value.trim() ?? ''
     if (!pathExpr) throw new Error('请输入JSONPath表达式')
     try {
-      const obj = JSON.parse(input)
+      const obj = parseFlexibleJson(input)
       const result = evaluateJsonPath(obj, pathExpr)
       if (result === undefined) return '未找到匹配的数据'
       if (typeof result === 'object') return JSON.stringify(result, null, 2)

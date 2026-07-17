@@ -1,4 +1,5 @@
 import type { ToolModule } from '@/core/types'
+import { parseFlexibleJson } from '@/core/flexibleJson'
 import { el, selectControl } from '@/ui/options'
 import { load as yamlLoad, dump as yamlDump } from 'js-yaml'
 
@@ -59,7 +60,7 @@ function parseXml(input: string): unknown {
 }
 
 function parseInput(input: string, fmt: string): unknown {
-  if (fmt === 'json') return JSON.parse(input)
+  if (fmt === 'json') return parseFlexibleJson(input)
   if (fmt === 'yaml') return yamlLoad(input)
   if (fmt === 'xml') return parseXml(input)
   throw new Error('不支持的源格式')

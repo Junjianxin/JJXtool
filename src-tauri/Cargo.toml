@@ -1,6 +1,6 @@
 [package]
 name = "jjxtool"
-version = "1.6.0"
+version = "1.7.0"
 description = "JJXtool-本地优先的开发者工具站，偏向爬虫/逆向领域，感兴趣的朋友可以给个star支持一下"
 authors = ["JJXtool"]
 license = "MIT"
