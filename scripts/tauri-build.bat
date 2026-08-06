@@ -28,13 +28,20 @@ del /q "release\*" 2>nul
 copy /y "src-tauri\target\release\jjxtool.exe" "release\JJXtool.exe"
 if errorlevel 1 exit /b 1
 
-for %%F in ("src-tauri\target\release\bundle\nsis\JJXtool_1.*.exe") do copy /y "%%~fF" "release\" >nul
-for %%F in ("src-tauri\target\release\bundle\msi\JJXtool_1.*.msi") do copy /y "%%~fF" "release\" >nul
-REM fallback: copy newest nsis/msi if version glob missed
-if not exist "release\JJXtool_*setup.exe" (
+REM 仅复制当前 package 版本（避免把历史 1.x / 旧包一并拷进 release）
+for /f "usebackq delims=" %%V in (`node -p "require('./package.json').version"`) do set "APP_VER=%%V"
+if not defined APP_VER (
+  echo [ERROR] 无法读取 package.json version
+  exit /b 1
+)
+copy /y "src-tauri\target\release\bundle\nsis\JJXtool_%APP_VER%_x64-setup.exe" "release\" >nul
+if errorlevel 1 (
+  echo [WARN] NSIS 包未找到，回退复制 nsis 目录全部 exe
   for %%F in ("src-tauri\target\release\bundle\nsis\*.exe") do copy /y "%%~fF" "release\" >nul
 )
-if not exist "release\JJXtool_*.msi" (
+copy /y "src-tauri\target\release\bundle\msi\JJXtool_%APP_VER%_x64_en-US.msi" "release\" >nul
+if errorlevel 1 (
+  echo [WARN] MSI 包未找到，回退复制 msi 目录全部 msi
   for %%F in ("src-tauri\target\release\bundle\msi\*.msi") do copy /y "%%~fF" "release\" >nul
 )
 
