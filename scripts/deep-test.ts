@@ -489,6 +489,21 @@ const deepCases: {
     },
   },
   {
+    id: 'httpsnippet',
+    name: 'httpsnippet/url-flag-params',
+    input:
+      "curl --url 'https://ads.tiktok.com/api/list?period=30&page=1&limit=20&order_by=for_you&country_code=US' -H 'accept: application/json'",
+    assert: (o) => {
+      if (o.includes('url = "--url"') || !o.includes('ads.tiktok.com/api/list"')) {
+        throw new Error('bad url: ' + o.slice(0, 200))
+      }
+      if (!o.includes('params = {') || !o.includes('"period": "30"') || !o.includes('params=params')) {
+        throw new Error('missing params: ' + o.slice(0, 400))
+      }
+      if (o.includes('?period=')) throw new Error('query still in url: ' + o.slice(0, 200))
+    },
+  },
+  {
     id: 'deobfuscate',
     name: 'deobfuscate/reverse',
     input: 'cba',

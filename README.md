@@ -102,15 +102,15 @@ scripts\tauri-build.bat
 | 类型 | 路径示例 |
 |------|----------|
 | 可执行文件 | `release/JJXtool.exe` |
-| NSIS 安装包 | `release/JJXtool_1.7.0_x64-setup.exe` |
-| MSI 安装包 | `release/JJXtool_1.7.0_x64_en-US.msi` |
+| NSIS 安装包 | `release/JJXtool_2.0.0_x64-setup.exe` |
+| MSI 安装包 | `release/JJXtool_2.0.0_x64_en-US.msi` |
 
 说明：
 
 - 首次打包会下载并编译大量 Rust 依赖，耗时较长；之后增量构建会快很多
 - 双击安装包安装，或直接运行 `JJXtool.exe` 即可使用
 - 应用图标来自 `src-tauri/icons/`；源图可放在 `assets/jjxtool-icon.png`，用 `npx tauri icon <图片>` 重新生成各尺寸
-- 安装包文件名中的版本号以 `src-tauri/tauri.conf.json` / `package.json` 的 `version` 为准（当前为 **1.7.0**）
+- 安装包文件名中的版本号以 `src-tauri/tauri.conf.json` / `package.json` 的 `version` 为准（当前为 **2.0.0**）
 
 ---
 
@@ -223,7 +223,7 @@ scripts\tauri-build.bat
 | 代码反混淆 | 常见混淆代码辅助还原 |
 | HTML 渲染 | HTML 预览渲染 |
 | URL 解析 | URL 结构与 query 解析 |
-| HTTP / cURL 转代码 | cURL / HTTP 片段转多语言请求代码 |
+| HTTP / cURL 转代码 | cURL / HTTP 片段转多语言请求代码（支持 `--url`，查询参数拆为 `params`） |
 
 ### 生成工具
 
@@ -266,7 +266,8 @@ JJXtool/
 ├── scripts/
 │   ├── tauri-build.bat        # Windows 下一键打包（自动加载 MSVC）
 │   ├── smoke-tools.ts         # 全部工具冒烟测试（happy-dom）
-│   └── deep-test.ts           # 多模式 / 往返深度测试
+│   ├── deep-test.ts           # 多模式 / 往返深度测试
+│   └── stress-test.ts         # 多场景压测
 ├── release/                   # 打包产物输出目录（本地生成，一般不入库）
 ├── dist/                      # Web 生产构建输出（本地生成）
 ├── src/
@@ -343,6 +344,7 @@ JJXtool/
 | `npm run preview` | 预览生产构建 |
 | `npm run smoke` | 跑全部工具冒烟测试 |
 | `npm run deep-test` | 跑多模式 / 往返深度测试 |
+| `npm run stress` | 跑多场景压测（curl / Python 字典 / 编解码往返等） |
 | `npm run tauri:dev` | 桌面开发模式（Vite + 原生窗口） |
 | `npm run tauri:build` | 构建桌面 exe 与安装包 |
 | `scripts\tauri-build.bat` | Windows 下带 MSVC 环境的打包脚本 |
@@ -378,6 +380,13 @@ A: RSA 加解密需要先粘贴 PEM 密钥（或先生成密钥对），空密�
 ---
 
 ## 更新记录
+
+### v2.0.0
+
+- **HTTP / cURL 转代码**：修复 `curl --url '...'` 被误解析为 `url = "--url"`；查询参数拆成独立 `params`（requests / httpx / aiohttp）
+- Cookie 值中的双引号正确转义；支持 `--url=` 写法
+- 新增 `npm run stress` 多场景压测（101+ 用例）；深度测试同步覆盖 `--url` + `params`
+- TypeScript：移除弃用的 `baseUrl`，路径别名改为 `"@/*": ["./src/*"]`
 
 ### v1.7.0
 

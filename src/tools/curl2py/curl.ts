@@ -8,6 +8,75 @@ export interface CurlParsed {
   cookies: Record<string, string>
   isJson: boolean
   dataDict?: Record<string, string>
+  /** URL 查询参数（从 ?a=1&b=2 拆出，供 params= 使用） */
+  params?: Record<string, string>
+}
+
+function unescapeQuoted(s: string): string {
+  return s.replace(/\\'/g, "'").replace(/\\"/g, '"')
+}
+
+/** 提取 curl URL，支持 --url / 引号包裹 / 裸 https，避免把 --url 本身当成 URL */
+function extractCurlUrl(curlStr: string): string {
+  // --url='...' / --url="..."
+  let m = curlStr.match(/--url=(['"])((?:(?!\1).|\\\1)*?)\1/i)
+  if (m?.[2]) return unescapeQuoted(m[2])
+
+  // --url=https://...（无引号）
+  m = curlStr.match(/--url=(https?:\/\/\S+)/i)
+  if (m?.[1]) return m[1].replace(/['"]+$/, '')
+
+  // --url '...' / --url "..."
+  m = curlStr.match(/--url\s+(['"])((?:(?!\1).|\\\1)*?)\1/i)
+  if (m?.[2]) return unescapeQuoted(m[2])
+
+  // 任意引号包裹的 https URL
+  m = curlStr.match(/(['"])(https?:\/\/(?:(?!\1).)+)\1/i)
+  if (m?.[2]) return m[2]
+
+  // 裸 https URL（到空白或行尾）
+  m = curlStr.match(/(https?:\/\/[^\s'\\"]+)/i)
+  if (m?.[1]) return m[1]
+
+  // curl 后第一个非 flag 参数（兼容 curl https://...）
+  m = curlStr.match(/^\s*curl\s+(?:(?:-[^\s=]+)(?:=[^\s]+)?\s+)*(['"]?)(?!-)([^\s'"]+)\1/i)
+  if (m?.[2] && !m[2].startsWith('-')) return m[2]
+
+  return ''
+}
+
+function extractQueryParams(url: string): Record<string, string> {
+  const params: Record<string, string> = {}
+  const q = url.indexOf('?')
+  if (q < 0) return params
+  try {
+    new URLSearchParams(url.slice(q + 1)).forEach((value, key) => {
+      params[key] = value
+    })
+  } catch {
+    // ignore
+  }
+  return params
+}
+
+function urlWithoutQuery(url: string): string {
+  const q = url.indexOf('?')
+  return q >= 0 ? url.slice(0, q) : url
+}
+
+function escapePyStr(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+}
+
+function formatPyStrDict(obj: Record<string, string>, indent = ''): string {
+  const entries = Object.entries(obj)
+  let code = '{\n'
+  entries.forEach(([key, value], index) => {
+    const comma = index < entries.length - 1 ? ',' : ''
+    code += `${indent}    "${key}": "${escapePyStr(value)}"${comma}\n`
+  })
+  code += `${indent}}`
+  return code
 }
 
 export function parseCurlCommand(curlStr: string): CurlParsed {
@@ -23,11 +92,10 @@ export function parseCurlCommand(curlStr: string): CurlParsed {
     // 清理输入 - 保留换行符以便更好地解析多行数据
     curlStr = curlStr.replace(/\\\n/g, '\n').trim();
     
-    // 提取URL - 改进正则以更好地匹配URL
-    const urlMatch = curlStr.match(/curl\s+['"]?([^'">\s]+)['"]?/) || 
-                     curlStr.match(/['"]?(https?:\/\/[^'">\s]+)['"]?/);
-    if (urlMatch) {
-        result.url = urlMatch[1];
+    result.url = extractCurlUrl(curlStr)
+    const params = extractQueryParams(result.url)
+    if (Object.keys(params).length > 0) {
+      result.params = params
     }
     
     // 提取方法
@@ -173,37 +241,27 @@ export function parseCurlCommand(curlStr: string): CurlParsed {
 
 export function generateRequestsCode(curl: CurlParsed): string {
     let code = `import requests\n`;
-    let needJson = false;
     
     // 检查是否需要导入json模块
     if (curl.data && curl.isJson) {
         code += `import json\n`;
-        needJson = true;
     }
     code += `\n`;
-    
-    code += `url = "${curl.url}"\n\n`;
+
+    const hasParams = !!(curl.params && Object.keys(curl.params).length > 0)
+    const reqUrl = hasParams ? urlWithoutQuery(curl.url) : curl.url
+    code += `url = "${escapePyStr(reqUrl)}"\n\n`;
+
+    if (hasParams) {
+        code += `params = ${formatPyStrDict(curl.params!)}\n\n`
+    }
     
     if (Object.keys(curl.headers).length > 0) {
-        code += `headers = {\n`;
-        const headerEntries = Object.entries(curl.headers);
-        headerEntries.forEach(([key, value], index) => {
-            // 转义值中的引号
-            const escapedValue = value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-            const comma = index < headerEntries.length - 1 ? ',' : '';
-            code += `    "${key}": "${escapedValue}"${comma}\n`;
-        });
-        code += `}\n\n`;
+        code += `headers = ${formatPyStrDict(curl.headers)}\n\n`;
     }
     
     if (Object.keys(curl.cookies).length > 0) {
-        code += `cookies = {\n`;
-        const cookieEntries = Object.entries(curl.cookies);
-        cookieEntries.forEach(([key, value], index) => {
-            const comma = index < cookieEntries.length - 1 ? ',' : '';
-            code += `    "${key}": "${value}"${comma}\n`;
-        });
-        code += `}\n\n`;
+        code += `cookies = ${formatPyStrDict(curl.cookies)}\n\n`;
     }
     
     // 判断是否使用json参数
@@ -296,6 +354,9 @@ export function generateRequestsCode(curl: CurlParsed): string {
     
     code += `response = requests.${curl.method.toLowerCase()}(\n`;
     code += `    url`;
+    if (hasParams) {
+        code += `,\n    params=params`;
+    }
     if (Object.keys(curl.headers).length > 0) {
         code += `,\n    headers=headers`;
     }
@@ -320,35 +381,26 @@ export function generateRequestsCode(curl: CurlParsed): string {
 
 export function generateHttpxCode(curl: CurlParsed): string {
     let code = `import httpx\n`;
-    let needJson = false;
     
     if (curl.data && curl.isJson) {
         code += `import json\n`;
-        needJson = true;
     }
     code += `\n`;
-    
-    code += `url = "${curl.url}"\n\n`;
+
+    const hasParams = !!(curl.params && Object.keys(curl.params).length > 0)
+    const reqUrl = hasParams ? urlWithoutQuery(curl.url) : curl.url
+    code += `url = "${escapePyStr(reqUrl)}"\n\n`;
+
+    if (hasParams) {
+        code += `params = ${formatPyStrDict(curl.params!)}\n\n`
+    }
     
     if (Object.keys(curl.headers).length > 0) {
-        code += `headers = {\n`;
-        const headerEntries = Object.entries(curl.headers);
-        headerEntries.forEach(([key, value], index) => {
-            const escapedValue = value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-            const comma = index < headerEntries.length - 1 ? ',' : '';
-            code += `    "${key}": "${escapedValue}"${comma}\n`;
-        });
-        code += `}\n\n`;
+        code += `headers = ${formatPyStrDict(curl.headers)}\n\n`;
     }
     
     if (Object.keys(curl.cookies).length > 0) {
-        code += `cookies = {\n`;
-        const cookieEntries = Object.entries(curl.cookies);
-        cookieEntries.forEach(([key, value], index) => {
-            const comma = index < cookieEntries.length - 1 ? ',' : '';
-            code += `    "${key}": "${value}"${comma}\n`;
-        });
-        code += `}\n\n`;
+        code += `cookies = ${formatPyStrDict(curl.cookies)}\n\n`;
     }
     
     // 判断是否使用json参数
@@ -418,6 +470,9 @@ export function generateHttpxCode(curl: CurlParsed): string {
     code += `with httpx.Client() as client:\n`;
     code += `    response = client.${curl.method.toLowerCase()}(\n`;
     code += `        url`;
+    if (hasParams) {
+        code += `,\n        params=params`;
+    }
     if (Object.keys(curl.headers).length > 0) {
         code += `,\n        headers=headers`;
     }
@@ -441,36 +496,28 @@ export function generateHttpxCode(curl: CurlParsed): string {
 
 export function generateAiohttpCode(curl: CurlParsed): string {
     let code = `import aiohttp\nimport asyncio\n`;
-    let needJson = false;
     
     if (curl.data && curl.isJson) {
         code += `import json\n`;
-        needJson = true;
     }
     code += `\n`;
+
+    const hasParams = !!(curl.params && Object.keys(curl.params).length > 0)
+    const reqUrl = hasParams ? urlWithoutQuery(curl.url) : curl.url
     
     code += `async def main():\n`;
-    code += `    url = "${curl.url}"\n\n`;
+    code += `    url = "${escapePyStr(reqUrl)}"\n\n`;
+
+    if (hasParams) {
+        code += `    params = ${formatPyStrDict(curl.params!, '    ')}\n\n`
+    }
     
     if (Object.keys(curl.headers).length > 0) {
-        code += `    headers = {\n`;
-        const headerEntries = Object.entries(curl.headers);
-        headerEntries.forEach(([key, value], index) => {
-            const escapedValue = value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-            const comma = index < headerEntries.length - 1 ? ',' : '';
-            code += `        "${key}": "${escapedValue}"${comma}\n`;
-        });
-        code += `    }\n\n`;
+        code += `    headers = ${formatPyStrDict(curl.headers, '    ')}\n\n`;
     }
     
     if (Object.keys(curl.cookies).length > 0) {
-        code += `    cookies = {\n`;
-        const cookieEntries = Object.entries(curl.cookies);
-        cookieEntries.forEach(([key, value], index) => {
-            const comma = index < cookieEntries.length - 1 ? ',' : '';
-            code += `        "${key}": "${value}"${comma}\n`;
-        });
-        code += `    }\n\n`;
+        code += `    cookies = ${formatPyStrDict(curl.cookies, '    ')}\n\n`;
     }
     
     // 判断是否使用json参数
@@ -540,6 +587,9 @@ export function generateAiohttpCode(curl: CurlParsed): string {
     code += `    async with aiohttp.ClientSession() as session:\n`;
     code += `        async with session.${curl.method.toLowerCase()}(\n`;
     code += `            url`;
+    if (hasParams) {
+        code += `,\n            params=params`;
+    }
     if (Object.keys(curl.headers).length > 0) {
         code += `,\n            headers=headers`;
     }
