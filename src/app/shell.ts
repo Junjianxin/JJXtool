@@ -13,6 +13,7 @@ import { applyTheme, loadTheme, toggleTheme } from '@/core/theme'
 import { copyText, downloadText } from '@/core/clipboard'
 import { formatStats } from '@/core/stats'
 import { showToast } from '@/core/toast'
+import { initUpdater } from '@/core/updater'
 import { onRouteChange, setToolHash } from './router'
 import type { ToolContext } from '@/core/types'
 
@@ -510,4 +511,5 @@ export function createShell(): void {
   renderHistory()
   onRouteChange((id) => selectTool(id))
   if (!location.hash) setToolHash('base64')
+  initUpdater().catch((err) => console.warn('[updater] init failed', err))
 }

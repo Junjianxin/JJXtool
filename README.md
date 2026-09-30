@@ -102,15 +102,44 @@ scripts\tauri-build.bat
 | 类型 | 路径示例 |
 |------|----------|
 | 可执行文件 | `release/JJXtool.exe` |
-| NSIS 安装包 | `release/JJXtool_2.0.0_x64-setup.exe` |
-| MSI 安装包 | `release/JJXtool_2.0.0_x64_en-US.msi` |
+| NSIS 安装包 | `release/JJXtool_2.1.0_x64-setup.exe` |
+| NSIS 安装包签名 | `release/JJXtool_2.1.0_x64-setup.exe.sig` |
+| 更新清单 | `release/latest.json` |
+| MSI 安装包 | `release/JJXtool_2.1.0_x64_en-US.msi` |
 
 说明：
 
 - 首次打包会下载并编译大量 Rust 依赖，耗时较长；之后增量构建会快很多
 - 双击安装包安装，或直接运行 `JJXtool.exe` 即可使用
 - 应用图标来自 `src-tauri/icons/`；源图可放在 `assets/jjxtool-icon.png`，用 `npx tauri icon <图片>` 重新生成各尺寸
-- 安装包文件名中的版本号以 `src-tauri/tauri.conf.json` / `package.json` 的 `version` 为准（当前为 **2.0.0**）
+- 安装包文件名中的版本号以 `src-tauri/tauri.conf.json` / `package.json` 的 `version` 为准（当前为 **2.1.0**）
+
+### 自动更新 / 签名密钥
+
+桌面版接入了 Tauri 官方 updater，更新源是 GitHub Release 上的 `latest.json`：
+
+- **安装版**（NSIS / MSI 安装）：启动约 3 秒后静默检查一次；发现新版会在右上角弹出提示条，显示版本号和更新说明，点「立即更新」后在应用内下载、校验签名、静默安装并自动重启
+- **免安装版**（直接运行 `JJXtool.exe`）：检测到新版时只提示，按钮改为「前往下载」，打开 Release 页面手动下载
+- 顶栏的版本号按钮（如 `v2.1.0`）可随时手动检查更新；已是最新版会给出提示
+- Web 版顶栏只显示当前版本号（构建时从 `package.json` 注入），不做更新检查——刷新页面就是最新前端
+- v2.0.0 及更早的版本没有 updater，需要手动安装一次 v2.1.0，之后才能自动更新
+
+更新包必须签名，公钥已写在 `src-tauri/tauri.conf.json` 的 `plugins.updater.pubkey`，私钥**不进仓库**：
+
+1. 只需做一次：生成密钥对（默认无密码）
+
+   ```bat
+   npx tauri signer generate -w "%USERPROFILE%\.tauri\jjxtool.key"
+   ```
+
+   把生成的 `.key.pub` 内容填到 `pubkey`。
+2. 打包：`scripts\tauri-build.bat` 会读取环境变量 `TAURI_SIGNING_PRIVATE_KEY`（私钥内容或私钥文件路径），没设置时自动使用 `%USERPROFILE%\.tauri\jjxtool.key`，两者都没有就报错退出。私钥设了密码时再设置 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`
+3. 脚本会复制 `.sig`，并调用 `scripts/make-latest-json.mjs` 生成 `release/latest.json`。更新说明默认取本 README「更新记录」里对应版本的 `### vX.Y.Z` 小节，也可以用 `--notes-file` 指定
+4. 发 Release 时，除了 exe / setup / msi，还要上传 `latest.json` 和 `JJXtool_<版本>_x64-setup.exe.sig`（tag 必须是 `v<版本>`，`latest.json` 里的下载地址按这个规则生成）
+
+> 私钥一旦丢失，已安装的用户就收不到后续更新（新公钥需要用户再手动装一次）。请把 `%USERPROFILE%\.tauri\jjxtool.key` 备份到安全的地方。
+
+本地验证更新流程：用 `node scripts/make-latest-json.mjs --version <更高版本> --dir <sig 目录> --base-url http://127.0.0.1:<端口>` 生成本地清单并起一个静态服务，再用 `npx tauri build --ci --config <覆盖 endpoints 的 json>` 打一个指向本地地址的包（本地 http 需要在覆盖配置里加 `"dangerousInsecureTransportProtocol": true`），不用改仓库里的正式地址。
 
 ---
 
@@ -140,7 +169,7 @@ scripts\tauri-build.bat
 
 ### 主题
 
-顶部工具栏可切换浅色 / 深色主题，偏好保存在本机。
+顶部工具栏可切换浅色 / 深色主题，偏好保存在本机。启动遮罩会按上次保存的主题取色，深色用户启动时不会白屏闪一下。
 
 ---
 
@@ -262,9 +291,11 @@ JJXtool/
 ├── public/                    # 静态资源（原样拷贝到 dist）
 │   ├── favicon.ico
 │   ├── favicon-32.png
-│   └── logo.png
+│   ├── logo.png
+│   └── boot-theme.js          # 首帧前按保存的主题给启动遮罩上色
 ├── scripts/
-│   ├── tauri-build.bat        # Windows 下一键打包（自动加载 MSVC）
+│   ├── tauri-build.bat        # Windows 下一键打包（自动加载 MSVC、签名、生成 latest.json）
+│   ├── make-latest-json.mjs   # 生成自动更新清单 release/latest.json
 │   ├── smoke-tools.ts         # 全部工具冒烟测试（happy-dom）
 │   ├── deep-test.ts           # 多模式 / 往返深度测试
 │   └── stress-test.ts         # 多场景压测
@@ -288,7 +319,8 @@ JJXtool/
 │   │   ├── theme.ts           # 主题偏好
 │   │   ├── clipboard.ts       # 复制与下载
 │   │   ├── stats.ts           # 字符 / 行数统计
-│   │   └── toast.ts           # 轻提示
+│   │   ├── toast.ts           # 轻提示
+│   │   └── updater.ts         # 桌面版检查更新、下载安装、重启
 │   ├── ui/
 │   │   ├── tokens.css         # 设计变量（颜色、字体、间距）
 │   │   ├── layout.css         # 布局与页面结构样式
@@ -303,11 +335,12 @@ JJXtool/
 │       ├── httpsnippet/
 │       └── ...                # 其余工具同理
 └── src-tauri/                 # Tauri 桌面壳
-    ├── tauri.conf.json        # 窗口、打包目标、CSP、图标
-    ├── Cargo.toml             # Rust 依赖
+    ├── tauri.conf.json        # 窗口、打包目标、CSP、图标、updater 公钥与更新地址
+    ├── Cargo.toml             # Rust 依赖（含 updater / process / opener 插件）
     ├── build.rs
+    ├── capabilities/          # 前端可调用的插件权限
     ├── icons/                 # 各尺寸图标
-    └── src/                   # Rust 入口
+    └── src/                   # Rust 入口（注册插件、is_portable 命令）
 ```
 
 ### 新增工具步骤
@@ -347,7 +380,8 @@ JJXtool/
 | `npm run stress` | 跑多场景压测（curl / Python 字典 / 编解码往返等） |
 | `npm run tauri:dev` | 桌面开发模式（Vite + 原生窗口） |
 | `npm run tauri:build` | 构建桌面 exe 与安装包 |
-| `scripts\tauri-build.bat` | Windows 下带 MSVC 环境的打包脚本 |
+| `scripts\tauri-build.bat` | Windows 下带 MSVC 环境的打包脚本（签名并生成 `latest.json`） |
+| `node scripts/make-latest-json.mjs` | 单独生成 / 重新生成 `release/latest.json` |
 | `npx tauri icon <png>` | 根据源图重新生成桌面图标集 |
 
 ---
@@ -377,9 +411,52 @@ A: 目前主要是二维码生成。其余编解码 / 加解密 / 格式化 / �
 **Q: RSA 冒烟测试为什么是 WARN？**  
 A: RSA 加解密需要先粘贴 PEM 密钥（或先生成密钥对），空密钥时会提示输入，属于预期行为。
 
+**Q: 打包卡在签名这一步不动？**  
+A: 私钥没有密码时，Tauri CLI 默认会等待输入密码。`scripts\tauri-build.bat` 已经带了 `--ci` 跳过；自己手动执行时用 `npm run tauri:build -- --ci`。
+
+**Q: 打包报 Tauri npm 包和 Rust crate 版本不匹配？**  
+A: Tauri 要求 `@tauri-apps/*` 与对应 crate 的主 / 次版本一致。升级插件时两边一起升，例如 `cargo update` 之后再把 `package.json` 里的 `~2.x` 调到同一次版本。
+
+---
+
+## 后续可优化清单
+
+以下是规划中的方向，尚未实现，欢迎挑选或提 PR：
+
+**性能 / 工程**
+
+- 主包约 670KB：各工具改成 `import()` 懒加载
+- Google Fonts 在离线桌面环境会退回系统字体：改用 `@fontsource` 本地打包
+- 用 GitHub Actions 自动测试、打包、签名、发布并上传 `latest.json`，取代手动跑 bat
+- 历史记录加条数和体积上限，避免大段输入持续写入 localStorage
+
+**功能**
+
+- 工具收藏和最近使用，置顶显示在侧栏
+- 每个工具单独保存上次输入，切换回来不丢
+- 输出区：JSON 语法高亮、可折叠树形视图；文本比对改成左右高亮
+- HTTP / cURL 转代码：增加 Go、Node axios、Java OkHttp、PHP；支持从 Python requests 反向转 curl
+- 爬虫 / 逆向：JWT 签名与校验、Protobuf / MsgPack 解码、文件哈希（拖入文件）、正则 flags 选项
+- 设置页：字号、自动换行、输入时自动转换、主题跟随系统
+
+**扩展**
+
+- 快捷键帮助面板（`?` 打开）
+- 中英文界面
+- 插件式工具注册，方便社区贡献新工具
+
 ---
 
 ## 更新记录
+
+### v2.1.0
+
+- **桌面版自动更新**：安装版发现新版后可在应用内下载、校验签名、静默安装并自动重启；免安装版提示前往下载；顶栏显示版本号，点击可手动检查更新（v2.0.0 及更早版本需手动安装一次本版）
+- **Web 版**：顶栏显示当前版本号，不做更新检查
+- **样式**：深色改为中性灰黑，面板和背景层次更清楚；浅色边框加深、面板改纯白；主按钮和提示在深色下对比度更好；编辑区、占位符、侧栏选中项重新配色
+- MD5 / JWT / Base64 转图片等无选项工具不再留一块空白卡片；启动时跟随上次的主题，深色不再白屏闪一下
+- MD5 示例输入改为 `123456`
+- **打包**：`tauri-build.bat` 校验签名私钥、复制 `.sig`，并用 `scripts/make-latest-json.mjs` 生成 `latest.json`
 
 ### v2.0.0
 

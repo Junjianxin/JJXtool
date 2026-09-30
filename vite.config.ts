@@ -1,10 +1,15 @@
 import { defineConfig } from 'vite'
+import { readFileSync } from 'fs'
 import { resolve } from 'path'
 
 const host = process.env.TAURI_DEV_HOST
+const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8')) as { version: string }
 
 export default defineConfig({
   clearScreen: false,
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+  },
   envPrefix: ['VITE_', 'TAURI_'],
   resolve: {
     alias: {

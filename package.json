@@ -1,6 +1,6 @@
 {
   "name": "jjxtool",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "JJXtool-本地优先的开发者工具站，偏向爬虫/逆向领域，感兴趣的朋友可以给个star支持一下",
@@ -16,6 +16,10 @@
     "tauri:build": "tauri build"
   },
   "dependencies": {
+    "@tauri-apps/api": "~2.11.0",
+    "@tauri-apps/plugin-opener": "~2.5.0",
+    "@tauri-apps/plugin-process": "~2.3.0",
+    "@tauri-apps/plugin-updater": "~2.12.0",
     "bcryptjs": "^3.0.3",
     "crypto-js": "^4.2.0",
     "js-yaml": "^5.2.1",

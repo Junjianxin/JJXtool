@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "JJXtool",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "identifier": "com.jjxtool.desktop",
   "build": {
     "frontendDist": "../dist",
@@ -29,6 +29,7 @@
   "bundle": {
     "active": true,
     "targets": ["nsis", "msi"],
+    "createUpdaterArtifacts": true,
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -36,5 +37,16 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZGMDg5RkExRjc5QUIwNTcKUldSWHNKcjNvWjhJYndKeC9aa2VTeHBzNzhMTUpOWG1lUjk4V2QyTnRvaG5GV1U1c0hzaFF4dkYK",
+      "endpoints": [
+        "https://github.com/Junjianxin/JJXtool/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }

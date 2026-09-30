@@ -108,8 +108,8 @@ export const toolPlaceholders: Record<string, ToolPlaceholderConfig> = {
   },
 
   md5: {
-    input: '示例：password123',
-    output: '示例输出：482c811da5d5b4bc6d497ffa98491e38',
+    input: '示例：123456',
+    output: '示例输出：e10adc3949ba59abbe56e057f20f883e',
   },
   hash: {
     input: '示例：hello world（算法/密钥在上方选择）',

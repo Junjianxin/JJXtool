@@ -15,11 +15,15 @@ body {
   font-size: 14px;
   color: var(--ink);
   background:
-    radial-gradient(820px 420px at 0% -8%, oklch(0.55 0.16 250 / 0.08), transparent 55%),
-    radial-gradient(640px 360px at 100% 0%, oklch(0.7 0.08 220 / 0.05), transparent 48%),
+    radial-gradient(820px 420px at 0% -8%, oklch(0.55 0.16 250 / 0.045), transparent 55%),
+    radial-gradient(640px 360px at 100% 0%, oklch(0.7 0.08 220 / 0.03), transparent 48%),
     var(--paper);
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
+}
+
+body[data-theme='dark'] {
+  background: var(--paper);
 }
 
 button,
@@ -257,6 +261,15 @@ a {
   border-left-color: var(--signal);
 }
 
+[data-theme='dark'] .nav-item:hover {
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+
+[data-theme='dark'] .nav-item.active {
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+  color: var(--ink);
+}
+
 .nav-item.hidden {
   display: none;
 }
@@ -321,6 +334,14 @@ a {
   min-height: 28px;
 }
 
+.tool-options:empty {
+  display: none;
+}
+
+.tool-chrome:has(.tool-options:empty) .tool-chrome-head {
+  margin-bottom: 0;
+}
+
 .stage {
   flex: 1;
   display: flex;
@@ -356,6 +377,7 @@ a {
   align-items: center;
   padding: 8px 12px;
   border-bottom: 1px solid var(--line);
+  background: var(--meta-bg);
   font-size: 0.8rem;
   color: var(--muted);
   flex-shrink: 0;
@@ -380,7 +402,7 @@ a {
   width: 3px;
   flex-shrink: 0;
   background: linear-gradient(180deg, var(--signal), transparent 55%);
-  opacity: 0.55;
+  opacity: 0.35;
 }
 
 .editor-wrap textarea {
@@ -391,10 +413,15 @@ a {
   border: 0;
   resize: none;
   padding: 12px 14px;
-  background: transparent;
+  background: var(--editor);
   font-family: var(--font-mono);
   font-size: 0.84rem;
   line-height: 1.55;
+}
+
+.editor-wrap textarea::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
 }
 
 .editor-wrap textarea:focus {

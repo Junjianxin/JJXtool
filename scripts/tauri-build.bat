@@ -14,13 +14,25 @@ if not exist "%VCVARS%" (
   exit /b 1
 )
 
+REM 自动更新包必须签名：TAURI_SIGNING_PRIVATE_KEY 可以是私钥内容或私钥文件路径
+if not defined TAURI_SIGNING_PRIVATE_KEY (
+  if exist "%USERPROFILE%\.tauri\jjxtool.key" (
+    set "TAURI_SIGNING_PRIVATE_KEY=%USERPROFILE%\.tauri\jjxtool.key"
+  ) else (
+    echo [ERROR] 未设置 TAURI_SIGNING_PRIVATE_KEY，且找不到 %USERPROFILE%\.tauri\jjxtool.key
+    echo         先运行: npx tauri signer generate -w "%USERPROFILE%\.tauri\jjxtool.key"
+    exit /b 1
+  )
+)
+
 call "%VCVARS%"
 if errorlevel 1 exit /b 1
 
 if exist "JJXtool.exe" del /f /q "JJXtool.exe"
 if exist "jjxtool.exe" del /f /q "jjxtool.exe"
 
-call npm run tauri:build
+REM --ci：私钥没有密码时跳过交互式密码输入，否则签名步骤会一直卡住
+call npm run tauri:build -- --ci
 if errorlevel 1 exit /b 1
 
 if not exist "release" mkdir "release"
@@ -39,11 +51,19 @@ if errorlevel 1 (
   echo [WARN] NSIS 包未找到，回退复制 nsis 目录全部 exe
   for %%F in ("src-tauri\target\release\bundle\nsis\*.exe") do copy /y "%%~fF" "release\" >nul
 )
+copy /y "src-tauri\target\release\bundle\nsis\JJXtool_%APP_VER%_x64-setup.exe.sig" "release\" >nul
+if errorlevel 1 (
+  echo [ERROR] 缺少 NSIS 签名文件 .sig，检查私钥和 createUpdaterArtifacts 配置
+  exit /b 1
+)
 copy /y "src-tauri\target\release\bundle\msi\JJXtool_%APP_VER%_x64_en-US.msi" "release\" >nul
 if errorlevel 1 (
   echo [WARN] MSI 包未找到，回退复制 msi 目录全部 msi
   for %%F in ("src-tauri\target\release\bundle\msi\*.msi") do copy /y "%%~fF" "release\" >nul
 )
+
+node scripts\make-latest-json.mjs
+if errorlevel 1 exit /b 1
 
 echo.
 echo [OK] 产物已输出到 %CD%\release\
