@@ -102,27 +102,32 @@ scripts\tauri-build.bat
 | 类型 | 路径示例 |
 |------|----------|
 | 可执行文件 | `release/JJXtool.exe` |
-| NSIS 安装包 | `release/JJXtool_2.1.0_x64-setup.exe` |
-| NSIS 安装包签名 | `release/JJXtool_2.1.0_x64-setup.exe.sig` |
+| NSIS 安装包 | `release/JJXtool_2.2.0_x64-setup.exe` |
+| NSIS 安装包签名 | `release/JJXtool_2.2.0_x64-setup.exe.sig` |
 | 更新清单 | `release/latest.json` |
-| MSI 安装包 | `release/JJXtool_2.1.0_x64_en-US.msi` |
+| MSI 安装包 | `release/JJXtool_2.2.0_x64_en-US.msi` |
 
 说明：
 
 - 首次打包会下载并编译大量 Rust 依赖，耗时较长；之后增量构建会快很多
 - 双击安装包安装，或直接运行 `JJXtool.exe` 即可使用
 - 应用图标来自 `src-tauri/icons/`；源图可放在 `assets/jjxtool-icon.png`，用 `npx tauri icon <图片>` 重新生成各尺寸
-- 安装包文件名中的版本号以 `src-tauri/tauri.conf.json` / `package.json` 的 `version` 为准（当前为 **2.1.0**）
+- 安装包文件名中的版本号以 `src-tauri/tauri.conf.json` / `package.json` 的 `version` 为准（当前为 **2.2.0**）
 
 ### 自动更新 / 签名密钥
 
 桌面版接入了 Tauri 官方 updater，更新源是 GitHub Release 上的 `latest.json`：
 
-- **安装版**（NSIS / MSI 安装）：启动约 3 秒后静默检查一次；发现新版会在右上角弹出提示条，显示版本号和更新说明，点「立即更新」后在应用内下载、校验签名、静默安装并自动重启
-- **免安装版**（直接运行 `JJXtool.exe`）：检测到新版时只提示，按钮改为「前往下载」，打开 Release 页面手动下载
-- 顶栏的版本号按钮（如 `v2.1.0`）可随时手动检查更新；已是最新版会给出提示
+- **安装版**（NSIS / MSI 安装）：启动约 3 秒后静默检查一次；发现新版会在屏幕中央弹出更新窗口，显示新版本号、发布日期和更新内容，点「立即更新」后在应用内下载、校验签名、静默安装并自动重启
+- **免安装版**（直接运行 `JJXtool.exe`）：检测到新版时只提示，按钮改为「前往下载」，用默认浏览器打开对应版本的 Release 页面手动下载（打不开时会把下载地址复制到剪贴板）
+- 顶栏的版本号按钮（如 `v2.2.0`）可随时手动检查更新；已是最新版会给出提示
+- **更新代理**：国内网络访问 GitHub 慢或连不上时，可以让检查和下载更新走本机代理（如 Clash 的 `http://127.0.0.1:7890`）。两种设置方式：
+  - 右键顶栏版本号 →「设置更新代理…」，填写后点「保存并检查」
+  - 发现新版时，在更新窗口底部的「更新代理」输入框里填写，再点「立即更新」（会先用新代理重新检查一次，下载也走这个代理）
+  - 默认留空，即使用本地网络；只支持 `http://` / `https://` 代理，省略协议时按 `http://` 处理；手动检查失败时会自动弹出代理设置
+  - 保存在本机 `localStorage`（键名 `updaterProxy`），只影响应用内更新，不影响各工具
 - Web 版顶栏只显示当前版本号（构建时从 `package.json` 注入），不做更新检查——刷新页面就是最新前端
-- v2.0.0 及更早的版本没有 updater，需要手动安装一次 v2.1.0，之后才能自动更新
+- v2.0.0 及更早的版本没有 updater，需要手动安装一次 v2.1.0 或更新的版本，之后才能自动更新
 
 更新包必须签名，公钥已写在 `src-tauri/tauri.conf.json` 的 `plugins.updater.pubkey`，私钥**不进仓库**：
 
@@ -134,8 +139,8 @@ scripts\tauri-build.bat
 
    把生成的 `.key.pub` 内容填到 `pubkey`。
 2. 打包：`scripts\tauri-build.bat` 会读取环境变量 `TAURI_SIGNING_PRIVATE_KEY`（私钥内容或私钥文件路径），没设置时自动使用 `%USERPROFILE%\.tauri\jjxtool.key`，两者都没有就报错退出。私钥设了密码时再设置 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`
-3. 脚本会复制 `.sig`，并调用 `scripts/make-latest-json.mjs` 生成 `release/latest.json`。更新说明默认取本 README「更新记录」里对应版本的 `### vX.Y.Z` 小节，也可以用 `--notes-file` 指定
-4. 发 Release 时，除了 exe / setup / msi，还要上传 `latest.json` 和 `JJXtool_<版本>_x64-setup.exe.sig`（tag 必须是 `v<版本>`，`latest.json` 里的下载地址按这个规则生成）
+3. 脚本会复制 `.sig`，并调用 `scripts/make-latest-json.mjs` 生成 `release/latest.json`。更新说明用打包时传入的文件：`scripts\tauri-build.bat notes.md`，和 GitHub Release 的 `--notes-file` 用同一份即可；只取「## 下载」之前的内容，开头的「## 更新内容」标题会去掉。不传时更新窗口里只显示版本号。说明支持列表（可嵌套）、`**加粗**`、行内代码、`> 引用` 和标题，会按样式排版显示。打包后想改说明，可单独运行 `node scripts/make-latest-json.mjs --notes-file notes.md` 重新生成
+4. 发 Release 时，除了 exe / setup / msi，还要上传 `latest.json` 和 `JJXtool_<版本>_x64-setup.exe.sig`（tag 必须是 `v<版本>`，`latest.json` 里的下载地址按这个规则生成）。各版本的更新内容以 [GitHub Releases](https://github.com/Junjianxin/JJXtool/releases) 为准
 
 > 私钥一旦丢失，已安装的用户就收不到后续更新（新公钥需要用户再手动装一次）。请把 `%USERPROFILE%\.tauri\jjxtool.key` 备份到安全的地方。
 
@@ -444,42 +449,6 @@ A: Tauri 要求 `@tauri-apps/*` 与对应 crate 的主 / 次版本一致。升�
 - 快捷键帮助面板（`?` 打开）
 - 中英文界面
 - 插件式工具注册，方便社区贡献新工具
-
----
-
-## 更新记录
-
-### v2.1.0
-
-- **桌面版自动更新**：安装版发现新版后可在应用内下载、校验签名、静默安装并自动重启；免安装版提示前往下载；顶栏显示版本号，点击可手动检查更新（v2.0.0 及更早版本需手动安装一次本版）
-- **Web 版**：顶栏显示当前版本号，不做更新检查
-- **样式**：深色改为中性灰黑，面板和背景层次更清楚；浅色边框加深、面板改纯白；主按钮和提示在深色下对比度更好；编辑区、占位符、侧栏选中项重新配色
-- MD5 / JWT / Base64 转图片等无选项工具不再留一块空白卡片；启动时跟随上次的主题，深色不再白屏闪一下
-- MD5 示例输入改为 `123456`
-- **打包**：`tauri-build.bat` 校验签名私钥、复制 `.sig`，并用 `scripts/make-latest-json.mjs` 生成 `latest.json`
-
-### v2.0.0
-
-- **HTTP / cURL 转代码**：修复 `curl --url '...'` 被误解析为 `url = "--url"`；查询参数拆成独立 `params`（requests / httpx / aiohttp）
-- Cookie 值中的双引号正确转义；支持 `--url=` 写法
-- 新增 `npm run stress` 多场景压测（101+ 用例）；深度测试同步覆盖 `--url` + `params`
-- TypeScript：移除弃用的 `baseUrl`，路径别名改为 `"@/*": ["./src/*"]`
-
-### v1.7.0
-
-- **Python 字典兼容**：统一解析 `print(dict)` 风格（单引号 / `None` / `True` / `False`）
-- **JSON 格式化**：新增「转 Python」；格式化 / 压缩可直接粘贴 Python 字典
-- **同步接入**：Cookie / Headers / 表单·Query / JSON Path / 序列化 / SQL 参数填充 / HTTP·cURL 转代码
-- 公共模块：`src/core/flexibleJson.ts`；深度测试覆盖 Python 输入场景
-
-### v1.6.0
-
-- **默认首页**：Logo / 默认路由改为 Base64；JSON 归入「格式化」分类
-- **Crontab**：表达式 ↔ 中文说明，支持 5/6/7 段与真实下次执行时间；修复六段秒级表达式误判
-- **编解码修复**：Hex / JWT 正确处理 UTF-8；ASCII 连续十六进制按字节拆分；CSV 支持 `""` 转义
-- **爬虫辅助**：Cookie 解析跳过 Path/HttpOnly 等属性；Headers→cURL 正确转义单引号；表单嵌套对象明确报错
-- **加解密 / 时间戳**：RSA / SM2 生成密钥对支持空输入；时间戳「秒/毫秒」状态不再串台
-- **稳定性**：异步转换期间切换工具不再污染当前输出；新增 `npm run deep-test`
 
 ---
 

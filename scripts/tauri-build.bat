@@ -1,7 +1,10 @@
 @echo off
 REM Build JJXtool desktop app with MSVC environment (Windows).
 REM Output is copied to .\release\ only.
+REM 用法: scripts\tauri-build.bat [更新说明.md]  （说明会写进 latest.json，发 Release 时也用同一份）
 setlocal EnableExtensions
+set "NOTES_FILE="
+if not "%~1"=="" set "NOTES_FILE=%~f1"
 set "ROOT=%~dp0.."
 cd /d "%ROOT%"
 
@@ -62,7 +65,11 @@ if errorlevel 1 (
   for %%F in ("src-tauri\target\release\bundle\msi\*.msi") do copy /y "%%~fF" "release\" >nul
 )
 
-node scripts\make-latest-json.mjs
+if defined NOTES_FILE (
+  node scripts\make-latest-json.mjs --notes-file "%NOTES_FILE%"
+) else (
+  node scripts\make-latest-json.mjs
+)
 if errorlevel 1 exit /b 1
 
 echo.

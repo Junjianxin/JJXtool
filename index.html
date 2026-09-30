@@ -137,20 +137,65 @@
 
           <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-          <section class="update-banner" id="updateBanner" role="dialog" aria-label="发现新版本" hidden>
-            <div class="update-banner-head">
-              <strong data-update-title>发现新版本</strong>
-            </div>
-            <div class="update-notes" data-update-notes></div>
-            <div class="update-progress" data-update-progress hidden>
-              <div class="update-progress-track"><div class="update-progress-bar" data-update-bar></div></div>
-              <span class="update-progress-text" data-update-progress-text></span>
-            </div>
-            <div class="update-banner-actions">
-              <button type="button" class="btn btn-ghost" data-update-later>稍后</button>
-              <button type="button" class="btn btn-primary" data-update-confirm>立即更新</button>
-            </div>
-          </section>
+          <div class="modal-backdrop" id="updateBanner" hidden>
+            <section class="modal update-dialog" role="dialog" aria-modal="true" aria-labelledby="updateDialogTitle">
+              <header class="modal-head update-dialog-head">
+                <img class="update-dialog-logo" src="/logo.png" width="44" height="44" alt="" />
+                <div class="update-dialog-heading">
+                  <span class="update-dialog-badge">发现新版本</span>
+                  <h2 id="updateDialogTitle" data-update-title>JJXtool</h2>
+                  <p class="update-dialog-meta" data-update-meta></p>
+                </div>
+                <button type="button" class="modal-close" data-update-close aria-label="关闭">×</button>
+              </header>
+              <div class="modal-body">
+                <h3 class="update-section-title">更新内容</h3>
+                <div class="update-notes" data-update-notes></div>
+              </div>
+              <div class="update-dialog-extra">
+                <label class="update-proxy-row">
+                  <span>更新代理</span>
+                  <input type="text" data-update-proxy spellcheck="false" autocomplete="off" placeholder="下载慢时可填本机代理，如 http://127.0.0.1:7890；留空使用本地网络" />
+                </label>
+                <div class="update-progress" data-update-progress hidden>
+                  <div class="update-progress-track"><div class="update-progress-bar" data-update-bar></div></div>
+                  <span class="update-progress-text" data-update-progress-text></span>
+                </div>
+              </div>
+              <footer class="modal-actions">
+                <button type="button" class="btn" data-update-later>稍后提醒</button>
+                <button type="button" class="btn btn-primary" data-update-confirm>立即更新</button>
+              </footer>
+            </section>
+          </div>
+
+          <div class="context-menu" id="updateMenu" role="menu" aria-label="版本菜单" hidden>
+            <button type="button" role="menuitem" data-menu-action="check">检查更新</button>
+            <button type="button" role="menuitem" data-menu-action="proxy">设置更新代理…</button>
+          </div>
+
+          <div class="modal-backdrop" id="updateProxyPanel" hidden>
+            <section class="modal update-proxy-dialog" role="dialog" aria-modal="true" aria-labelledby="updateProxyTitle">
+              <header class="modal-head">
+                <div class="update-dialog-heading">
+                  <h2 id="updateProxyTitle">更新代理</h2>
+                  <p class="update-dialog-meta">只影响应用内的检查更新和下载，不影响各工具</p>
+                </div>
+                <button type="button" class="modal-close" id="updateProxyCancel" aria-label="关闭">×</button>
+              </header>
+              <div class="modal-body">
+                <p class="update-proxy-hint">
+                  访问 GitHub 慢或连不上时，填写本机的 HTTP 代理，例如 <code>http://127.0.0.1:7890</code>。留空则使用本地网络。
+                </p>
+                <input type="text" class="update-proxy-input" id="updateProxyInput" spellcheck="false" autocomplete="off" placeholder="留空使用本地网络" />
+                <p class="update-proxy-status" id="updateProxyStatus" hidden></p>
+              </div>
+              <footer class="modal-actions">
+                <button type="button" class="btn" id="updateProxyClear">清空</button>
+                <button type="button" class="btn btn-primary" id="updateProxySave">保存并检查</button>
+              </footer>
+            </section>
+          </div>
         </main>
 
         <aside class="history-drawer" id="historyDrawer" aria-label="历史记录" hidden>

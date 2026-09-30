@@ -8,7 +8,8 @@
  *
  * - version 取自 package.json
  * - signature 取自 release/JJXtool_<ver>_x64-setup.exe.sig
- * - notes 默认取 README「更新记录」里 ### v<ver> 这一节，也可以用 --notes-file 指定
+ * - notes 取自 --notes-file（和 GitHub Release 共用同一份说明）；只保留「## 下载」之前的内容，
+ *   开头的「## 更新内容」标题会去掉。不传时写入「JJXtool v<ver>」
  * - url 默认指向 GitHub Release 的 NSIS 安装包；本地测试时用 --base-url 换成本地地址
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -28,18 +29,15 @@ function fail(msg) {
   process.exit(1);
 }
 
-function readmeNotes(version) {
-  const readme = resolve(root, 'README.md');
-  if (!existsSync(readme)) return '';
-  const lines = readFileSync(readme, 'utf8').split(/\r?\n/);
-  const start = lines.findIndex((l) => l.trim() === `### v${version}`);
-  if (start < 0) return '';
-  const body = [];
-  for (const line of lines.slice(start + 1)) {
-    if (/^#{2,3} /.test(line)) break;
-    body.push(line);
-  }
-  return body.join('\n').trim();
+function readNotes(file) {
+  const path = resolve(file);
+  if (!existsSync(path)) fail(`找不到更新说明文件 ${path}`);
+  const lines = readFileSync(path, 'utf8').split(/\r?\n/);
+  const end = lines.findIndex((l) => /^##\s*下载/.test(l.trim()));
+  return (end >= 0 ? lines.slice(0, end) : lines)
+    .filter((l, i) => !(i === 0 && /^##\s*更新内容/.test(l.trim())))
+    .join('\n')
+    .trim();
 }
 
 const version = argValue('--version') ?? JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).version;
@@ -52,7 +50,8 @@ if (!existsSync(sigPath)) fail(`找不到签名文件 ${sigPath}`);
 const signature = readFileSync(sigPath, 'utf8').trim();
 
 const notesFile = argValue('--notes-file');
-const notes = notesFile ? readFileSync(resolve(notesFile), 'utf8').trim() : readmeNotes(version) || `JJXtool v${version}`;
+if (!notesFile) console.warn('[WARN] 未指定 --notes-file，更新提示里只会显示版本号');
+const notes = (notesFile && readNotes(notesFile)) || `JJXtool v${version}`;
 
 const baseUrl = (argValue('--base-url') ?? `https://github.com/${REPO}/releases/download/v${version}`).replace(/\/+$/, '');
 
